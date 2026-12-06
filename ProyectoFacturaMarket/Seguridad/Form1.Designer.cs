@@ -1,4 +1,4 @@
-﻿namespace ProyectoFacturaMarket
+﻿namespace ProyectoFacturaMarket.Seguridad
 {
     partial class Form1
     {

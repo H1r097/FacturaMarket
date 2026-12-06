@@ -1,13 +1,15 @@
-using ProyectoFacturaMarket.Controlador;
-using ProyectoFacturaMarket.Entidades;
+using Controlador;
+using Controlador.Inventario;
+using Entidades.Inventario;
+using ProyectoFacturaMarket.Seguridad;
 using System;
 using System.Windows.Forms;
 
-namespace ProyectoFacturaMarket.Formulario
+namespace ProyectoFacturaMarket.Inventario
 {
     public partial class FrmCategorias : Form
     {
-        private readonly CategoriaBD categoriaBD = new CategoriaBD();
+        private readonly CategoriaLN categoriaLN = new CategoriaLN();
         private int idCategoriaSeleccionada;
 
         public FrmCategorias()
@@ -36,9 +38,13 @@ namespace ProyectoFacturaMarket.Formulario
             try
             {
                 dgvCategorias.DataSource = null;
-                dgvCategorias.DataSource = categoriaBD.ListarCategorias();
+                dgvCategorias.DataSource = categoriaLN.ListarCategorias();
                 dgvCategorias.ClearSelection();
                 LimpiarCampos();
+            }
+            catch (ControladorExcepciones ex)
+            {
+                MostrarError("cargar las categorías", ex);
             }
             catch (Exception ex)
             {
@@ -61,26 +67,24 @@ namespace ProyectoFacturaMarket.Formulario
 
         private void BtnGuardar_Click(object sender, EventArgs e)
         {
-            string nombre = txtNombreCategoria.Text.Trim();
-            if (nombre.Length == 0)
-            {
-                MessageBox.Show("Ingrese el nombre de la categoría.", "Dato requerido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtNombreCategoria.Focus();
-                return;
-            }
-
             try
             {
-                bool guardada = categoriaBD.InsertarCategoria(new Categoria
+                int idGenerado = categoriaLN.InsertarCategoria(new Categoria
                 {
-                    NombreCategoria = nombre,
+                    NombreCategoria = txtNombreCategoria.Text,
                     Estado = true
                 });
-                if (guardada)
+
+                if (idGenerado > 0)
                 {
                     MessageBox.Show("La categoría se guardó correctamente.", "Categorías", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     CargarCategorias();
                 }
+            }
+            catch (ControladorExcepciones ex)
+            {
+                MessageBox.Show(ex.Message, "Validación de categorías", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtNombreCategoria.Focus();
             }
             catch (Exception ex)
             {
@@ -90,32 +94,25 @@ namespace ProyectoFacturaMarket.Formulario
 
         private void BtnModificar_Click(object sender, EventArgs e)
         {
-            string nombre = txtNombreCategoria.Text.Trim();
-            if (idCategoriaSeleccionada <= 0)
-            {
-                MessageBox.Show("Seleccione una categoría para modificar.", "Selección requerida", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-            if (nombre.Length == 0)
-            {
-                MessageBox.Show("Ingrese el nombre de la categoría.", "Dato requerido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtNombreCategoria.Focus();
-                return;
-            }
-
             try
             {
-                bool modificada = categoriaBD.ModificarCategoria(new Categoria
+                bool modificada = categoriaLN.ModificarCategoria(new Categoria
                 {
                     IDCategoria = idCategoriaSeleccionada,
-                    NombreCategoria = nombre,
+                    NombreCategoria = txtNombreCategoria.Text,
                     Estado = true
                 });
+
                 if (modificada)
                 {
                     MessageBox.Show("La categoría se modificó correctamente.", "Categorías", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     CargarCategorias();
                 }
+            }
+            catch (ControladorExcepciones ex)
+            {
+                MessageBox.Show(ex.Message, "Validación de categorías", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtNombreCategoria.Focus();
             }
             catch (Exception ex)
             {
@@ -141,11 +138,15 @@ namespace ProyectoFacturaMarket.Formulario
 
             try
             {
-                if (categoriaBD.EliminarLogicoCategoria(idCategoriaSeleccionada))
+                if (categoriaLN.DesactivarCategoria(idCategoriaSeleccionada))
                 {
                     MessageBox.Show("La categoría se desactivó correctamente.", "Categorías", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     CargarCategorias();
                 }
+            }
+            catch (ControladorExcepciones ex)
+            {
+                MessageBox.Show(ex.Message, "Error en categorías", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception ex)
             {
@@ -168,7 +169,7 @@ namespace ProyectoFacturaMarket.Formulario
         private static void MostrarError(string operacion, Exception ex)
         {
             MessageBox.Show("No fue posible " + operacion + ":\r\n" + ex.Message,
-                "Error de base de datos", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }

@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Entidades.Seguridad;
+using System;
 
-namespace ProyectoFacturaMarket.Entidades
+namespace ProyectoFacturaMarket.Seguridad
 {
     public static class SesionUsuario
     {
@@ -14,6 +11,7 @@ namespace ProyectoFacturaMarket.Entidades
         private static string username;
         private static string rol;
         private static DateTime fechaInicioSesion;
+
         public static bool EsAdmin => Rol != null && Rol.Equals("Administrador", StringComparison.OrdinalIgnoreCase);
         public static bool EsCajero => Rol != null && Rol.Equals("Cajero", StringComparison.OrdinalIgnoreCase);
 
@@ -23,6 +21,7 @@ namespace ProyectoFacturaMarket.Entidades
         public static string Username { get => username; set => username = value; }
         public static string Rol { get => rol; set => rol = value; }
         public static DateTime FechaInicioSesion { get => fechaInicioSesion; set => fechaInicioSesion = value; }
+
         public static void IniciarSesion(Usuario usuario)
         {
             if (usuario != null)
@@ -35,6 +34,7 @@ namespace ProyectoFacturaMarket.Entidades
                 FechaInicioSesion = DateTime.Now;
             }
         }
+
         public static void CerrarSesion()
         {
             IDUsuario = 0;

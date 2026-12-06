@@ -1,17 +1,19 @@
-using ProyectoFacturaMarket.Controlador;
-using ProyectoFacturaMarket.Entidades;
+using Controlador;
+using Controlador.Inventario;
+using Entidades.ClasesPersonalizadas;
+using Entidades.Inventario;
+using ProyectoFacturaMarket.Seguridad;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using System.Windows.Forms;
 
-namespace ProyectoFacturaMarket.Formulario
+namespace ProyectoFacturaMarket.Inventario
 {
     public partial class FrmProductos : Form
     {
-        private readonly CategoriaBD categoriaBD = new CategoriaBD();
-        private readonly ProductoDB productoDB = new ProductoDB();
+        private readonly CategoriaLN categoriaLN = new CategoriaLN();
+        private readonly ProductoLN productoLN = new ProductoLN();
         private int idProductoSeleccionado;
 
         public FrmProductos()
@@ -39,28 +41,20 @@ namespace ProyectoFacturaMarket.Formulario
         {
             try
             {
-                List<Categoria> categorias = categoriaBD.ListarCategorias();
+                List<Categoria> categorias = categoriaLN.ListarCategorias();
                 cmbCategoria.DataSource = null;
                 cmbCategoria.DisplayMember = "NombreCategoria";
                 cmbCategoria.ValueMember = "IDCategoria";
                 cmbCategoria.DataSource = categorias;
 
-                List<Producto> productos = productoDB.ListarProductos();
                 dgvProductos.DataSource = null;
-                dgvProductos.DataSource = productos.Select(p => new ProductoFila
-                {
-                    IDProducto = p.IDProducto,
-                    IDCategoria = p.IDCategoria,
-                    NombreProducto = p.NombreProducto,
-                    NombreCategoria = p.Categoria == null ? string.Empty : p.Categoria.NombreCategoria,
-                    PrecioCosto = p.PrecioCosto,
-                    PrecioVenta = p.PrecioVenta,
-                    StockActual = p.StockActual,
-                    StockMinimo = p.StockMinimo,
-                    AplicaIva = p.AplicaIva
-                }).ToList();
+                dgvProductos.DataSource = productoLN.ListarProductosVista();
                 dgvProductos.ClearSelection();
                 LimpiarCampos();
+            }
+            catch (ControladorExcepciones ex)
+            {
+                MostrarError("cargar productos y categorías", ex);
             }
             catch (Exception ex)
             {
@@ -73,7 +67,7 @@ namespace ProyectoFacturaMarket.Formulario
             if (dgvProductos.SelectedRows.Count == 0)
                 return;
 
-            ProductoFila fila = dgvProductos.SelectedRows[0].DataBoundItem as ProductoFila;
+            ProductoVista fila = dgvProductos.SelectedRows[0].DataBoundItem as ProductoVista;
             if (fila == null)
                 return;
 
@@ -89,17 +83,20 @@ namespace ProyectoFacturaMarket.Formulario
 
         private void BtnGuardar_Click(object sender, EventArgs e)
         {
-            Producto producto;
-            if (!IntentarCrearProducto(out producto))
+            if (!IntentarLeerProducto(out Producto producto))
                 return;
 
             try
             {
-                if (productoDB.InsertarProducto(producto))
+                if (productoLN.InsertarProducto(producto) > 0)
                 {
                     MessageBox.Show("El producto se guardó correctamente.", "Productos", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     CargarDatos();
                 }
+            }
+            catch (ControladorExcepciones ex)
+            {
+                MessageBox.Show(ex.Message, "Validación de productos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception ex)
             {
@@ -109,24 +106,22 @@ namespace ProyectoFacturaMarket.Formulario
 
         private void BtnModificar_Click(object sender, EventArgs e)
         {
-            if (idProductoSeleccionado <= 0)
-            {
-                MessageBox.Show("Seleccione un producto para modificar.", "Selección requerida", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            if (!IntentarLeerProducto(out Producto producto))
                 return;
-            }
 
-            Producto producto;
-            if (!IntentarCrearProducto(out producto))
-                return;
             producto.IDProducto = idProductoSeleccionado;
 
             try
             {
-                if (productoDB.ModificarProducto(producto))
+                if (productoLN.ModificarProducto(producto))
                 {
                     MessageBox.Show("El producto se modificó correctamente.", "Productos", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     CargarDatos();
                 }
+            }
+            catch (ControladorExcepciones ex)
+            {
+                MessageBox.Show(ex.Message, "Validación de productos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception ex)
             {
@@ -152,11 +147,15 @@ namespace ProyectoFacturaMarket.Formulario
 
             try
             {
-                if (productoDB.EliminarLogicoProducto(idProductoSeleccionado))
+                if (productoLN.DesactivarProducto(idProductoSeleccionado))
                 {
                     MessageBox.Show("El producto se desactivó correctamente.", "Productos", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     CargarDatos();
                 }
+            }
+            catch (ControladorExcepciones ex)
+            {
+                MessageBox.Show(ex.Message, "Error en productos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception ex)
             {
@@ -164,16 +163,9 @@ namespace ProyectoFacturaMarket.Formulario
             }
         }
 
-        private bool IntentarCrearProducto(out Producto producto)
+        private bool IntentarLeerProducto(out Producto producto)
         {
             producto = null;
-            string nombre = txtNombreProducto.Text.Trim();
-            if (nombre.Length == 0)
-            {
-                MessageBox.Show("Ingrese el nombre del producto.", "Dato requerido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtNombreProducto.Focus();
-                return false;
-            }
 
             if (cmbCategoria.SelectedValue == null || !(cmbCategoria.SelectedValue is int))
             {
@@ -182,38 +174,37 @@ namespace ProyectoFacturaMarket.Formulario
                 return false;
             }
 
-            decimal precioCosto;
-            decimal precioVenta;
-            decimal stockActual;
-            decimal stockMinimo;
-            if (!decimal.TryParse(txtPrecioCosto.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out precioCosto) || precioCosto < 0)
+            if (!decimal.TryParse(txtPrecioCosto.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out decimal precioCosto))
             {
-                MessageBox.Show("El precio de costo debe ser un numero igual o mayor que cero.", "Dato inválido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("El precio de costo debe ser un número válido.", "Dato inválido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtPrecioCosto.Focus();
                 return false;
             }
-            if (!decimal.TryParse(txtPrecioVenta.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out precioVenta) || precioVenta <= 0)
+
+            if (!decimal.TryParse(txtPrecioVenta.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out decimal precioVenta))
             {
-                MessageBox.Show("El precio de venta debe ser un numero mayor que cero.", "Dato inválido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("El precio de venta debe ser un número válido.", "Dato inválido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtPrecioVenta.Focus();
                 return false;
             }
-            if (!decimal.TryParse(txtStockActual.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out stockActual) || stockActual < 0)
+
+            if (!decimal.TryParse(txtStockActual.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out decimal stockActual))
             {
-                MessageBox.Show("El stock actual debe ser un número igual o mayor que cero.", "Dato inválido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("El stock actual debe ser un número válido.", "Dato inválido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtStockActual.Focus();
                 return false;
             }
-            if (!decimal.TryParse(txtStockMinimo.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out stockMinimo) || stockMinimo < 0)
+
+            if (!decimal.TryParse(txtStockMinimo.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out decimal stockMinimo))
             {
-                MessageBox.Show("El stock mínimo debe ser un número igual o mayor que cero.", "Dato inválido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("El stock mínimo debe ser un número válido.", "Dato inválido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtStockMinimo.Focus();
                 return false;
             }
 
             producto = new Producto
             {
-                NombreProducto = nombre,
+                NombreProducto = txtNombreProducto.Text,
                 IDCategoria = (int)cmbCategoria.SelectedValue,
                 PrecioCosto = precioCosto,
                 PrecioVenta = precioVenta,
@@ -247,20 +238,7 @@ namespace ProyectoFacturaMarket.Formulario
         private static void MostrarError(string operacion, Exception ex)
         {
             MessageBox.Show("No fue posible " + operacion + ":\r\n" + ex.Message,
-                "Error de base de datos", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
-
-        private sealed class ProductoFila
-        {
-            public int IDProducto { get; set; }
-            public int IDCategoria { get; set; }
-            public string NombreProducto { get; set;}
-            public string NombreCategoria { get; set; }
-            public decimal PrecioCosto { get; set; }
-            public decimal PrecioVenta { get; set; }
-            public decimal StockActual { get; set; }
-            public decimal StockMinimo { get; set; }
-            public bool AplicaIva { get; set; }
+                "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }

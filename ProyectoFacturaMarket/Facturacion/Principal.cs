@@ -1,19 +1,23 @@
-﻿using ProyectoFacturaMarket.Controlador;
-using ProyectoFacturaMarket.Entidades;
+﻿using Controlador;
+using Controlador.Facturacion;
+using Controlador.Inventario;
+using Entidades.Facturacion;
+using Entidades.Inventario;
+using ProyectoFacturaMarket.Inventario;
+using ProyectoFacturaMarket.Seguridad;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace ProyectoFacturaMarket.Formulario
+namespace ProyectoFacturaMarket.Facturacion
 {
     public partial class Principal : Form
     {
-        private const decimal TarifaIva = 0.15m;
-        private readonly ClienteBD clienteBD = new ClienteBD();
-        private readonly ProductoDB productoDB = new ProductoDB();
-        private readonly FacturaBD facturaBD = new FacturaBD();
+        private readonly ClienteLN clienteLN = new ClienteLN();
+        private readonly ProductoLN productoLN = new ProductoLN();
+        private readonly FacturaLN facturaLN = new FacturaLN();
         private readonly List<DetalleFactura> detalles = new List<DetalleFactura>();
         private List<Producto> productos = new List<Producto>();
         private Cliente clienteActual;
@@ -88,6 +92,10 @@ namespace ProyectoFacturaMarket.Formulario
                 CargarProductos();
                 CalcularTotales();
             }
+            catch (ControladorExcepciones ex)
+            {
+                MostrarError("iniciar la facturación", ex);
+            }
             catch (Exception ex)
             {
                 MostrarError("iniciar la facturación", ex);
@@ -99,7 +107,7 @@ namespace ProyectoFacturaMarket.Formulario
             actualizandoCliente = true;
             try
             {
-                clienteActual = clienteBD.ObtenerConsumidorFinal();
+                clienteActual = clienteLN.ObtenerConsumidorFinal();
                 MostrarCliente(clienteActual);
                 radioButton2.Checked = true;
             }
@@ -129,7 +137,7 @@ namespace ProyectoFacturaMarket.Formulario
 
             try
             {
-                Cliente cliente = clienteBD.BuscarPorIdentificacion(identificacion);
+                Cliente cliente = clienteLN.BuscarPorIdentificacion(identificacion);
                 if (cliente != null)
                 {
                     MostrarCliente(cliente);
@@ -142,12 +150,6 @@ namespace ProyectoFacturaMarket.Formulario
                 if (registrar != DialogResult.Yes)
                     return;
 
-                if (string.IsNullOrWhiteSpace(textBox2.Text) || string.IsNullOrWhiteSpace(textBox3.Text))
-                {
-                    MessageBox.Show("Para registrar al cliente, complete nombres y apellidos.", "Datos requeridos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
                 Cliente nuevo = new Cliente
                 {
                     Identificacion = identificacion,
@@ -157,9 +159,14 @@ namespace ProyectoFacturaMarket.Formulario
                     Direccion = string.Empty,
                     Telefono = string.Empty
                 };
-                nuevo.IDCliente = clienteBD.InsertarCliente(nuevo);
+
+                nuevo.IDCliente = clienteLN.RegistrarCliente(nuevo);
                 MostrarCliente(nuevo);
                 MessageBox.Show("El cliente fue registrado y asignado a la factura.", "Cliente registrado", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (ControladorExcepciones ex)
+            {
+                MessageBox.Show(ex.Message, "Validación de cliente", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception ex)
             {
@@ -174,7 +181,11 @@ namespace ProyectoFacturaMarket.Formulario
 
             try
             {
-                MostrarCliente(clienteBD.ObtenerConsumidorFinal());
+                MostrarCliente(clienteLN.ObtenerConsumidorFinal());
+            }
+            catch (ControladorExcepciones ex)
+            {
+                MostrarError("cargar el cliente Consumidor Final", ex);
             }
             catch (Exception ex)
             {
@@ -184,7 +195,7 @@ namespace ProyectoFacturaMarket.Formulario
 
         private void CargarProductos()
         {
-            productos = productoDB.ListarProductos();
+            productos = productoLN.ListarProductos();
             AplicarFiltroProductos();
         }
 
@@ -198,6 +209,10 @@ namespace ProyectoFacturaMarket.Formulario
             try
             {
                 CargarProductos();
+            }
+            catch (ControladorExcepciones ex)
+            {
+                MostrarError("buscar productos", ex);
             }
             catch (Exception ex)
             {
@@ -219,6 +234,7 @@ namespace ProyectoFacturaMarket.Formulario
                     StockActual = p.StockActual
                 })
                 .ToList();
+
             dataGridView1.DataSource = null;
             dataGridView1.DataSource = filas;
             dataGridView1.ClearSelection();
@@ -241,41 +257,33 @@ namespace ProyectoFacturaMarket.Formulario
 
         private void AgregarProducto_Click(object sender, EventArgs e)
         {
-            if (productoSeleccionado == null)
+            try
             {
-                MessageBox.Show("Seleccione un producto del inventario.", "Producto requerido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+                decimal cantidad = numericUpDown1.Value;
+                DetalleFactura existente = productoSeleccionado == null
+                    ? null
+                    : detalles.FirstOrDefault(d => d.IDProducto == productoSeleccionado.IDProducto);
+                decimal cantidadActual = existente == null ? 0m : existente.Cantidad;
 
-            decimal cantidad = numericUpDown1.Value;
-            if (cantidad <= 0)
-            {
-                MessageBox.Show("La cantidad debe ser mayor que cero.", "Cantidad inválida", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+                if (!facturaLN.ValidarStockDisponible(productoSeleccionado, cantidadActual, cantidad, out decimal disponible))
+                {
+                    MessageBox.Show("Stock máximo disponible para agregar: " + disponible.ToString("N3", CultureInfo.CurrentCulture),
+                        "Stock insuficiente", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
 
-            DetalleFactura existente = detalles.FirstOrDefault(d => d.IDProducto == productoSeleccionado.IDProducto);
-            decimal cantidadActual = existente == null ? 0 : existente.Cantidad;
-            decimal cantidadSolicitada = cantidadActual + cantidad;
-            if (cantidadSolicitada > productoSeleccionado.StockActual)
-            {
-                decimal disponible = productoSeleccionado.StockActual - cantidadActual;
-                MessageBox.Show("Stock máximo disponible para agregar: " + Math.Max(0, disponible).ToString("N3", CultureInfo.CurrentCulture),
-                    "Stock insuficiente", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+                if (existente == null)
+                    detalles.Add(new DetalleFactura(productoSeleccionado, cantidad));
+                else
+                    existente.Cantidad = cantidadActual + cantidad;
 
-            if (existente == null)
-            {
-                detalles.Add(new DetalleFactura(productoSeleccionado, cantidad));
+                ActualizarGrillaDetalle();
+                CalcularTotales();
             }
-            else
+            catch (ControladorExcepciones ex)
             {
-                existente.Cantidad = cantidadSolicitada;
+                MessageBox.Show(ex.Message, "Validación de producto", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
-
-            ActualizarGrillaDetalle();
-            CalcularTotales();
         }
 
         private void ActualizarGrillaDetalle()
@@ -316,26 +324,27 @@ namespace ProyectoFacturaMarket.Formulario
 
         private void CalcularTotales()
         {
-            decimal subtotal0 = detalles.Where(d => !d.AplicaIva).Sum(d => d.SubtotalLinea);
-            decimal subtotal15 = detalles.Where(d => d.AplicaIva).Sum(d => d.SubtotalLinea);
-            subtotal0 = Math.Round(subtotal0, 2, MidpointRounding.AwayFromZero);
-            subtotal15 = Math.Round(subtotal15, 2, MidpointRounding.AwayFromZero);
-            decimal iva = Math.Round(subtotal15 * TarifaIva, 2, MidpointRounding.AwayFromZero);
-            decimal descuento;
-            decimal totalAntesDescuento = subtotal0 + subtotal15 + iva;
+            Factura sinDescuento = facturaLN.CalcularTotales(detalles, 0m);
+            textBox6.Text = (sinDescuento.Subtotal0 + sinDescuento.Subtotal15).ToString("N2", CultureInfo.CurrentCulture);
+            textBox8.Text = sinDescuento.TotalIva.ToString("N2", CultureInfo.CurrentCulture);
 
-            textBox6.Text = (subtotal0 + subtotal15).ToString("N2", CultureInfo.CurrentCulture);
-            textBox8.Text = iva.ToString("N2", CultureInfo.CurrentCulture);
-            if (string.IsNullOrWhiteSpace(textBox7.Text))
-                descuento = 0;
-            else if (!decimal.TryParse(textBox7.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out descuento) || descuento < 0 || descuento > totalAntesDescuento)
+            decimal descuento = 0m;
+            if (!string.IsNullOrWhiteSpace(textBox7.Text) &&
+                !decimal.TryParse(textBox7.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out descuento))
             {
                 textBox9.Text = "--";
                 return;
             }
 
-            descuento = Math.Round(descuento, 2, MidpointRounding.AwayFromZero);
-            textBox9.Text = (totalAntesDescuento - descuento).ToString("N2", CultureInfo.CurrentCulture);
+            try
+            {
+                Factura totales = facturaLN.CalcularTotales(detalles, descuento);
+                textBox9.Text = totales.TotalPagar.ToString("N2", CultureInfo.CurrentCulture);
+            }
+            catch (ControladorExcepciones)
+            {
+                textBox9.Text = "--";
+            }
         }
 
         private void LimpiarFactura_Click(object sender, EventArgs e)
@@ -353,6 +362,10 @@ namespace ProyectoFacturaMarket.Formulario
                 CargarConsumidorFinal();
                 CargarProductos();
             }
+            catch (ControladorExcepciones ex)
+            {
+                MostrarError("preparar una nueva factura", ex);
+            }
             catch (Exception ex)
             {
                 MostrarError("preparar una nueva factura", ex);
@@ -363,57 +376,35 @@ namespace ProyectoFacturaMarket.Formulario
 
         private void GuardarFactura_Click(object sender, EventArgs e)
         {
-            if (clienteActual == null || clienteActual.IDCliente <= 0)
+            decimal descuento = 0m;
+            if (!string.IsNullOrWhiteSpace(textBox7.Text) &&
+                !decimal.TryParse(textBox7.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out descuento))
             {
-                MessageBox.Show("Busque o seleccione un cliente antes de guardar la factura.", "Cliente requerido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-            if (detalles.Count == 0)
-            {
-                MessageBox.Show("Agregue al menos un producto a la factura.", "Factura vacía", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-            if (SesionUsuario.IDUsuario <= 0)
-            {
-                MessageBox.Show("No hay un usuario válido en la sesión actual.", "Sesión inválida", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
-            decimal descuento;
-            decimal subtotal0 = Math.Round(detalles.Where(d => !d.AplicaIva).Sum(d => d.SubtotalLinea), 2, MidpointRounding.AwayFromZero);
-            decimal subtotal15 = Math.Round(detalles.Where(d => d.AplicaIva).Sum(d => d.SubtotalLinea), 2, MidpointRounding.AwayFromZero);
-            decimal iva = Math.Round(subtotal15 * TarifaIva, 2, MidpointRounding.AwayFromZero);
-            decimal totalAntesDescuento = subtotal0 + subtotal15 + iva;
-            if (!decimal.TryParse(textBox7.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out descuento) ||
-                descuento < 0 || descuento > totalAntesDescuento)
-            {
-                MessageBox.Show("Revise el descuento; debe ser un importe válido y no superar el total.", "Descuento inválido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Revise el descuento; debe ser un número válido.", "Descuento inválido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 textBox7.Focus();
                 return;
             }
-            descuento = Math.Round(descuento, 2, MidpointRounding.AwayFromZero);
 
             try
             {
                 Factura factura = new Factura
                 {
-                    NumeroFactura = facturaBD.ObtenerSiguienteNumeroFactura(),
                     FechaFactura = DateTime.Now,
-                    IdCliente = clienteActual.IDCliente,
+                    IdCliente = clienteActual == null ? 0 : clienteActual.IDCliente,
                     Cliente = clienteActual,
                     IdUsuario = SesionUsuario.IDUsuario,
-                    Subtotal0 = subtotal0,
-                    Subtotal15 = subtotal15,
                     Descuento = descuento,
-                    TotalIva = iva,
-                    TotalPagar = totalAntesDescuento - descuento,
                     Detalles = new List<DetalleFactura>(detalles)
                 };
 
-                facturaBD.RegistrarFactura(factura, factura.Detalles);
+                facturaLN.RegistrarFactura(factura, factura.Detalles);
                 MessageBox.Show("La factura " + factura.NumeroFactura + " se registró correctamente.",
                     "Venta registrada", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LimpiarFactura_Click(this, EventArgs.Empty);
+            }
+            catch (ControladorExcepciones ex)
+            {
+                MessageBox.Show(ex.Message, "No se pudo registrar la factura", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception ex)
             {
@@ -452,6 +443,10 @@ namespace ProyectoFacturaMarket.Formulario
             try
             {
                 CargarProductos();
+            }
+            catch (ControladorExcepciones ex)
+            {
+                MostrarError("actualizar el inventario", ex);
             }
             catch (Exception ex)
             {

@@ -35,70 +35,52 @@
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
-    <Reference Include="System.Data.SqlClient, Version=4.6.2.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Data.SqlClient.4.9.1\lib\net462\System.Data.SqlClient.dll</HintPath>
-    </Reference>
     <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
     <Reference Include="System.Deployment" />
     <Reference Include="System.Drawing" />
-    <Reference Include="System.Net.Http" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Controlador\CategoriaBD.cs" />
-    <Compile Include="Controlador\ClienteBD.cs" />
-    <Compile Include="Controlador\Conexion.cs" />
-    <Compile Include="Controlador\FacturaBD.cs" />
-    <Compile Include="Controlador\ProductoDB.cs" />
-    <Compile Include="Controlador\UsuarioBD.cs" />
-    <Compile Include="Entidades\Categoria.cs" />
-    <Compile Include="Entidades\Cliente.cs" />
-    <Compile Include="Entidades\DetalleFactura.cs" />
-    <Compile Include="Entidades\Factura.cs" />
-    <Compile Include="Entidades\Producto.cs" />
-    <Compile Include="Entidades\SesionUsuario.cs" />
-    <Compile Include="Entidades\Usuario.cs" />
-    <Compile Include="Form1.cs">
+    <Compile Include="Facturacion\Principal.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Form1.Designer.cs">
-      <DependentUpon>Form1.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Formulario\Principal.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Formulario\Principal.Designer.cs">
+    <Compile Include="Facturacion\Principal.Designer.cs">
       <DependentUpon>Principal.cs</DependentUpon>
     </Compile>
-    <Compile Include="Formulario\FrmCategorias.cs">
+    <Compile Include="Inventario\FrmCategorias.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Formulario\FrmCategorias.Designer.cs">
+    <Compile Include="Inventario\FrmCategorias.Designer.cs">
       <DependentUpon>FrmCategorias.cs</DependentUpon>
     </Compile>
-    <Compile Include="Formulario\FrmProductos.cs">
+    <Compile Include="Inventario\FrmInventario.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Formulario\FrmProductos.Designer.cs">
-      <DependentUpon>FrmProductos.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Formulario\FrmInventario.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Formulario\FrmInventario.Designer.cs">
+    <Compile Include="Inventario\FrmInventario.Designer.cs">
       <DependentUpon>FrmInventario.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Inventario\FrmProductos.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Inventario\FrmProductos.Designer.cs">
+      <DependentUpon>FrmProductos.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <EmbeddedResource Include="Formulario\FrmProductos.resx">
-      <DependentUpon>FrmProductos.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Formulario\Principal.resx">
+    <Compile Include="Seguridad\Form1.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Seguridad\Form1.Designer.cs">
+      <DependentUpon>Form1.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Seguridad\SesionUsuario.cs" />
+    <EmbeddedResource Include="Facturacion\Principal.resx">
       <DependentUpon>Principal.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Inventario\FrmProductos.resx">
+      <DependentUpon>FrmProductos.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
@@ -124,6 +106,15 @@
     <None Include="App.config" />
     <None Include="BaseDatos\MinisuperDB.sql" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <ProjectReference Include="..\Controlador\Controlador.csproj">
+      <Project>{9c4b1e72-5a83-4d21-b7f4-6e3d2c1a0b03}</Project>
+      <Name>Controlador</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Entidades\Entidades.csproj">
+      <Project>{4a9e3c12-7b54-4e81-9f6a-2d3c8e1b5a01}</Project>
+      <Name>Entidades</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

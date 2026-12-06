@@ -1,4 +1,4 @@
-﻿namespace ProyectoFacturaMarket.Formulario
+﻿namespace ProyectoFacturaMarket.Facturacion
 {
     partial class Principal
     {

@@ -1,4 +1,4 @@
-namespace ProyectoFacturaMarket.Formulario
+namespace ProyectoFacturaMarket.Inventario
 {
     partial class FrmProductos
     {

@@ -1,14 +1,15 @@
-﻿using ProyectoFacturaMarket.Controlador;
-using ProyectoFacturaMarket.Entidades;
-using ProyectoFacturaMarket.Formulario;
+﻿using Controlador;
+using Controlador.Seguridad;
+using Entidades.Seguridad;
+using ProyectoFacturaMarket.Facturacion;
 using System;
 using System.Windows.Forms;
 
-namespace ProyectoFacturaMarket
+namespace ProyectoFacturaMarket.Seguridad
 {
     public partial class Form1 : Form
     {
-        private readonly UsuarioBD usuarioBD = new UsuarioBD();
+        private readonly UsuarioLN usuarioLN = new UsuarioLN();
 
         public Form1()
         {
@@ -17,18 +18,13 @@ namespace ProyectoFacturaMarket
 
         private void btnIngresar_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtUsuario.Text) || string.IsNullOrWhiteSpace(txtClave.Text))
-            {
-                MessageBox.Show("Ingrese su usuario y clave.", "Datos requeridos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
             try
             {
-                Usuario usuario = usuarioBD.ValidarLogin(txtUsuario.Text.Trim(), txtClave.Text);
+                Usuario usuario = usuarioLN.ValidarLogin(txtUsuario.Text, txtClave.Text);
                 if (usuario == null)
                 {
-                    MessageBox.Show("Las credenciales son incorrectas o el usuario está inactivo.", "No se pudo iniciar sesión", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Las credenciales son incorrectas o el usuario está inactivo.",
+                        "No se pudo iniciar sesión", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     txtClave.Clear();
                     txtClave.Focus();
                     return;
@@ -40,11 +36,17 @@ namespace ProyectoFacturaMarket
                 principal.Show();
                 Hide();
             }
+            catch (ControladorExcepciones ex)
+            {
+                SesionUsuario.CerrarSesion();
+                Show();
+                MessageBox.Show(ex.Message, "Error de acceso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
             catch (Exception ex)
             {
                 SesionUsuario.CerrarSesion();
                 Show();
-                MessageBox.Show("No fue posible iniciar sesión. Verifique la conexión con la base de datos.\r\n\r\n" + ex.Message,
+                MessageBox.Show("No fue posible iniciar sesión:\r\n\r\n" + ex.Message,
                     "Error de acceso", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
