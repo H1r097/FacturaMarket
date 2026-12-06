@@ -377,6 +377,28 @@ body {
     font-weight: 800;
 }
 
+.fm-check-descuento {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0;
+}
+
+.fm-check-descuento input[type="checkbox"] {
+    margin: 0;
+    width: 1.05rem;
+    height: 1.05rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    accent-color: var(--fm-primary);
+}
+
+.fm-check-descuento label {
+    margin: 0;
+    cursor: pointer;
+    line-height: 1.3;
+}
+
 /* Paginas de Login y Registro */
 .fm-login-wrapper {
     min-height: 100vh;

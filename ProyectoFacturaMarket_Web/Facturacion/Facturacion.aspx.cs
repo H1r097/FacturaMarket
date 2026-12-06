@@ -50,7 +50,6 @@ namespace ProyectoFacturaMarket_Web.Facturacion
             pnlRequiereCuenta.Visible = !SesionWeb.EstaAutenticado;
             btnGuardarFactura.Enabled = SesionWeb.EstaAutenticado;
             pnlFacturasRecientes.Visible = SesionWeb.EsAdmin;
-            AplicarCandadoDescuento();
 
             if (!IsPostBack)
             {
@@ -60,18 +59,6 @@ namespace ProyectoFacturaMarket_Web.Facturacion
                 if (SesionWeb.EsAdmin)
                     CargarFacturasRecientes();
             }
-        }
-
-        private void AplicarCandadoDescuento()
-        {
-            bool esAdmin = SesionWeb.EsAdmin;
-            txtDescuento.Enabled = esAdmin;
-            txtDescuento.ReadOnly = !esAdmin;
-            btnAplicarDescuento.Enabled = esAdmin;
-            btnAplicarDescuento.Visible = esAdmin;
-
-            if (!esAdmin)
-                txtDescuento.Text = "0.00";
         }
 
         private void CargarClienteInicial()
@@ -146,17 +133,29 @@ namespace ProyectoFacturaMarket_Web.Facturacion
             gvCarrito.DataBind();
             lblCantidadLineas.Text = carrito.Count.ToString();
 
-            decimal descuento = 0m;
-            if (SesionWeb.EsAdmin)
-                decimal.TryParse(txtDescuento.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out descuento);
+            ResultadoDescuentoFrecuencia frecuencia = facturaLN.CalcularDescuentoFrecuenciaMensual(ClienteActual, carrito);
+            if (frecuencia.AplicaDescuento)
+            {
+                pnlCheckDescuentoFrecuente.Visible = true;
+                chkAplicarDescuentoFrecuente.Text = frecuencia.TextoCheckbox;
+            }
             else
-                txtDescuento.Text = "0.00";
+            {
+                pnlCheckDescuentoFrecuente.Visible = false;
+                chkAplicarDescuentoFrecuente.Checked = false;
+            }
+
+            decimal descuento = (frecuencia.AplicaDescuento && chkAplicarDescuentoFrecuente.Checked)
+                ? frecuencia.MontoDescuento
+                : 0m;
 
             try
             {
                 Factura totales = facturaLN.CalcularTotales(carrito, descuento);
                 decimal subtotalGeneral = totales.Subtotal0 + totales.Subtotal15;
                 lblSubtotal.Text = subtotalGeneral.ToString("N2", CultureInfo.CurrentCulture);
+                lblIva.Text = totales.TotalIva.ToString("N2", CultureInfo.CurrentCulture);
+                lblDescuento.Text = totales.Descuento.ToString("N2", CultureInfo.CurrentCulture);
                 lblTotalPagar.Text = totales.TotalPagar.ToString("N2", CultureInfo.CurrentCulture);
             }
             catch (ControladorExcepciones ex)
@@ -168,15 +167,24 @@ namespace ProyectoFacturaMarket_Web.Facturacion
             master?.ActualizarContadorCarrito();
         }
 
+        protected void chkAplicarDescuentoFrecuente_CheckedChanged(object sender, EventArgs e)
+        {
+            pnlMensaje.Visible = false;
+            EnlazarCarritoYTotales();
+        }
+
         protected void btnConsumidorFinal_Click(object sender, EventArgs e)
         {
             pnlMensaje.Visible = false;
+            chkAplicarDescuentoFrecuente.Checked = false;
             CargarConsumidorFinal();
+            EnlazarCarritoYTotales();
         }
 
         protected void btnBuscarCliente_Click(object sender, EventArgs e)
         {
             pnlMensaje.Visible = false;
+            chkAplicarDescuentoFrecuente.Checked = false;
             try
             {
                 Cliente cliente = clienteLN.BuscarPorIdentificacion(txtIdentificacion.Text);
@@ -194,6 +202,7 @@ namespace ProyectoFacturaMarket_Web.Facturacion
                     btnRegistrarCliente.Visible = true;
                     MostrarMensaje("Cliente no encontrado. Ingresa nombres y apellidos y pulsa 'Registrar'.", false);
                 }
+                EnlazarCarritoYTotales();
             }
             catch (ControladorExcepciones ex)
             {
@@ -204,6 +213,7 @@ namespace ProyectoFacturaMarket_Web.Facturacion
         protected void btnRegistrarCliente_Click(object sender, EventArgs e)
         {
             pnlMensaje.Visible = false;
+            chkAplicarDescuentoFrecuente.Checked = false;
             try
             {
                 string id = txtIdentificacion.Text.Trim();
@@ -221,6 +231,7 @@ namespace ProyectoFacturaMarket_Web.Facturacion
                 MostrarCliente(nuevo);
                 btnRegistrarCliente.Visible = false;
                 MostrarMensaje("Cliente registrado y asignado a la factura.", true);
+                EnlazarCarritoYTotales();
             }
             catch (ControladorExcepciones ex)
             {
@@ -279,22 +290,12 @@ namespace ProyectoFacturaMarket_Web.Facturacion
             EnlazarCarritoYTotales();
         }
 
-        protected void btnAplicarDescuento_Click(object sender, EventArgs e)
-        {
-            pnlMensaje.Visible = false;
-            if (!SesionWeb.EsAdmin)
-            {
-                txtDescuento.Text = "0.00";
-            }
-            EnlazarCarritoYTotales();
-        }
-
         protected void btnNuevaFactura_Click(object sender, EventArgs e)
         {
             pnlMensaje.Visible = false;
             pnlFacturaEmitida.Visible = false;
+            chkAplicarDescuentoFrecuente.Checked = false;
             Carrito = new List<DetalleFactura>();
-            txtDescuento.Text = "0.00";
             CargarClienteInicial();
             EnlazarCarritoYTotales();
         }
@@ -310,19 +311,10 @@ namespace ProyectoFacturaMarket_Web.Facturacion
                 return;
             }
 
-            decimal descuento = 0m;
-            if (SesionWeb.EsAdmin)
-            {
-                if (!decimal.TryParse(txtDescuento.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out descuento))
-                {
-                    MostrarMensaje("Ingrese un descuento numérico válido.", false);
-                    return;
-                }
-            }
-            else
-            {
-                txtDescuento.Text = "0.00";
-            }
+            ResultadoDescuentoFrecuencia frecuencia = facturaLN.CalcularDescuentoFrecuenciaMensual(ClienteActual, Carrito);
+            decimal descuento = (frecuencia.AplicaDescuento && chkAplicarDescuentoFrecuente.Checked)
+                ? frecuencia.MontoDescuento
+                : 0m;
 
             try
             {
@@ -341,12 +333,13 @@ namespace ProyectoFacturaMarket_Web.Facturacion
                 // Guardar comprobante en sesion para descarga directa en PDF
                 Session[ClaveUltimaFactura] = factura;
                 lblNumeroEmitido.Text = factura.NumeroFactura;
+                lblDescuentoEmitido.Text = factura.Descuento.ToString("N2", CultureInfo.CurrentCulture);
                 lblTotalEmitido.Text = factura.TotalPagar.ToString("N2", CultureInfo.CurrentCulture);
                 hlDescargarPdf.NavigateUrl = "~/Facturacion/DescargarComprobante.aspx?id=" + factura.IDFactura;
                 pnlFacturaEmitida.Visible = true;
 
+                chkAplicarDescuentoFrecuente.Checked = false;
                 Carrito = new List<DetalleFactura>();
-                txtDescuento.Text = "0.00";
                 CargarClienteInicial();
                 EnlazarCarritoYTotales();
 

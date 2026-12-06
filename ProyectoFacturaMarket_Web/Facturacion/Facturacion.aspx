@@ -30,6 +30,7 @@
                     <h5 class="fw-bold mb-1 text-success">¡Compra confirmada exitosamente!</h5>
                     <div class="text-muted small">
                         Comprobante <strong><asp:Label ID="lblNumeroEmitido" runat="server" /></strong>
+                        &middot; Descuento: <strong>$<asp:Label ID="lblDescuentoEmitido" runat="server" Text="0.00" /></strong>
                         &middot; Total pagado: <strong>$<asp:Label ID="lblTotalEmitido" runat="server" /></strong>
                     </div>
                 </div>
@@ -132,17 +133,25 @@
             <div class="fm-checkout-box p-4">
                 <h5 class="fw-bold mb-3"><i class="bi bi-credit-card-2-front-fill text-success me-2"></i>Detalle de Pago</h5>
 
+                <asp:Panel ID="pnlCheckDescuentoFrecuente" runat="server" Visible="false" CssClass="alert alert-success py-2 px-3 small mb-3">
+                    <asp:CheckBox ID="chkAplicarDescuentoFrecuente" runat="server" AutoPostBack="true"
+                        OnCheckedChanged="chkAplicarDescuentoFrecuente_CheckedChanged"
+                        CssClass="fm-check-descuento fw-semibold" />
+                </asp:Panel>
+
                 <div class="d-flex justify-content-between mb-2">
                     <span class="text-muted">Subtotal:</span>
                     <strong>$<asp:Label ID="lblSubtotal" runat="server" Text="0.00" /></strong>
                 </div>
 
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="text-muted">Descuento ($):</span>
-                    <div class="input-group input-group-sm" style="width:140px;">
-                        <asp:TextBox ID="txtDescuento" runat="server" CssClass="form-control text-end" Text="0.00" />
-                        <asp:Button ID="btnAplicarDescuento" runat="server" Text="OK" CssClass="btn btn-outline-secondary" OnClick="btnAplicarDescuento_Click" />
-                    </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">IVA:</span>
+                    <strong>$<asp:Label ID="lblIva" runat="server" Text="0.00" /></strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Descuento:</span>
+                    <strong>$<asp:Label ID="lblDescuento" runat="server" Text="0.00" /></strong>
                 </div>
 
                 <div class="fm-total-banner d-flex justify-content-between align-items-center mb-3">
