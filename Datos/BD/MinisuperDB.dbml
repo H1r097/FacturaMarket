@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="utf-8"?><Database Name="MinisuperDB" Class="MinisuperDBDataContext" xmlns="http://schemas.microsoft.com/linqtosql/dbml/2007">
+  <Connection Mode="AppSettings" ConnectionString="Data Source=.;Initial Catalog=MinisuperDB;Integrated Security=True;TrustServerCertificate=True;" SettingsObjectName="Datos.Properties.Settings" SettingsPropertyName="MinisuperDBConnectionString" Provider="System.Data.SqlClient" />
+  <Table Name="dbo.Categoria" Member="Categorias">
+    <Type Name="CategoriaTabla">
+      <Column Name="IDCategoria" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="NombreCategoria" Type="System.String" DbType="NVarChar(100) NOT NULL" CanBeNull="false" />
+      <Column Name="Estado" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Association Name="CategoriaTabla_ProductoTabla" Member="Productos" ThisKey="IDCategoria" OtherKey="IDCategoria" Type="ProductoTabla" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Producto" Member="Productos">
+    <Type Name="ProductoTabla">
+      <Column Name="IDProducto" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="NombreProducto" Type="System.String" DbType="NVarChar(150) NOT NULL" CanBeNull="false" />
+      <Column Name="IDCategoria" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="PrecioCosto" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
+      <Column Name="PrecioVenta" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
+      <Column Name="StockActual" Type="System.Decimal" DbType="Decimal(18,3) NOT NULL" CanBeNull="false" />
+      <Column Name="StockMinimo" Type="System.Decimal" DbType="Decimal(18,3) NOT NULL" CanBeNull="false" />
+      <Column Name="AplicaIva" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="Estado" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Association Name="ProductoTabla_DetalleFacturaTabla" Member="DetallesFactura" ThisKey="IDProducto" OtherKey="IDProducto" Type="DetalleFacturaTabla" />
+      <Association Name="CategoriaTabla_ProductoTabla" Member="Categoria" ThisKey="IDCategoria" OtherKey="IDCategoria" Type="CategoriaTabla" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Cliente" Member="Clientes">
+    <Type Name="ClienteTabla">
+      <Column Name="IDCliente" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="Identificacion" Type="System.String" DbType="NVarChar(20) NOT NULL" CanBeNull="false" />
+      <Column Name="TipoIdentificacion" Type="System.String" DbType="NVarChar(30) NOT NULL" CanBeNull="false" />
+      <Column Name="NombreCliente" Type="System.String" DbType="NVarChar(100) NOT NULL" CanBeNull="false" />
+      <Column Name="ApellidoCliente" Type="System.String" DbType="NVarChar(100) NOT NULL" CanBeNull="false" />
+      <Column Name="Direccion" Type="System.String" DbType="NVarChar(250) NOT NULL" CanBeNull="false" />
+      <Column Name="Telefono" Type="System.String" DbType="NVarChar(30) NOT NULL" CanBeNull="false" />
+      <Association Name="ClienteTabla_FacturaTabla" Member="Facturas" ThisKey="IDCliente" OtherKey="IdCliente" Type="FacturaTabla" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Usuario" Member="Usuarios">
+    <Type Name="UsuarioTabla">
+      <Column Name="IDUsuario" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="NombreUsuario" Type="System.String" DbType="NVarChar(150) NOT NULL" CanBeNull="false" />
+      <Column Name="Cedula" Type="System.String" DbType="NVarChar(20) NOT NULL" CanBeNull="false" />
+      <Column Name="Username" Type="System.String" DbType="NVarChar(50) NOT NULL" CanBeNull="false" />
+      <Column Name="Contrasena" Type="System.String" DbType="NVarChar(256) NOT NULL" CanBeNull="false" />
+      <Column Name="Rol" Type="System.String" DbType="NVarChar(30) NOT NULL" CanBeNull="false" />
+      <Column Name="Estado" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Association Name="UsuarioTabla_FacturaTabla" Member="Facturas" ThisKey="IDUsuario" OtherKey="IdUsuario" Type="FacturaTabla" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Factura" Member="Facturas">
+    <Type Name="FacturaTabla">
+      <Column Name="IDFactura" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="NumeroFactura" Type="System.String" DbType="NVarChar(30) NOT NULL" CanBeNull="false" />
+      <Column Name="FechaFactura" Type="System.DateTime" DbType="DateTime NOT NULL" CanBeNull="false" />
+      <Column Name="IdCliente" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="IdUsuario" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Subtotal0" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
+      <Column Name="Subtotal15" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
+      <Column Name="Descuento" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
+      <Column Name="TotalIva" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
+      <Column Name="TotalPagar" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
+      <Association Name="FacturaTabla_DetalleFacturaTabla" Member="DetallesFactura" ThisKey="IDFactura" OtherKey="IDFactura" Type="DetalleFacturaTabla" />
+      <Association Name="ClienteTabla_FacturaTabla" Member="Cliente" ThisKey="IdCliente" OtherKey="IDCliente" Type="ClienteTabla" IsForeignKey="true" />
+      <Association Name="UsuarioTabla_FacturaTabla" Member="Usuario" ThisKey="IdUsuario" OtherKey="IDUsuario" Type="UsuarioTabla" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.DetalleFactura" Member="DetallesFactura">
+    <Type Name="DetalleFacturaTabla">
+      <Column Name="IDDetalleFactura" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="IDFactura" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="IDProducto" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Descripcion" Type="System.String" DbType="NVarChar(150) NOT NULL" CanBeNull="false" />
+      <Column Name="Cantidad" Type="System.Decimal" DbType="Decimal(18,3) NOT NULL" CanBeNull="false" />
+      <Column Name="PrecioUnitario" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
+      <Column Name="AplicaIva" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Association Name="FacturaTabla_DetalleFacturaTabla" Member="Factura" ThisKey="IDFactura" OtherKey="IDFactura" Type="FacturaTabla" IsForeignKey="true" />
+      <Association Name="ProductoTabla_DetalleFacturaTabla" Member="Producto" ThisKey="IDProducto" OtherKey="IDProducto" Type="ProductoTabla" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.ControlFactura" Member="ControlFacturas">
+    <Type Name="ControlFacturaTabla">
+      <Column Name="Codigo" Type="System.Byte" DbType="TinyInt NOT NULL" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="UltimoNumero" Type="System.Int64" DbType="BigInt NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Function Name="dbo.SP_ListarCategoriaFiltro" Method="SP_ListarCategoriaFiltro">
+    <Parameter Name="Filtro" Parameter="filtro" Type="System.String" DbType="NVarChar(100)" />
+    <ElementType Name="SP_ListarCategoriaFiltroResult">
+      <Column Name="IDCategoria" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="NombreCategoria" Type="System.String" DbType="NVarChar(100) NOT NULL" CanBeNull="false" />
+      <Column Name="Estado" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+    </ElementType>
+  </Function>
+  <Function Name="dbo.SP_InsertarCategoria" Method="SP_InsertarCategoria">
+    <Parameter Name="NombreCategoria" Parameter="nombreCategoria" Type="System.String" DbType="NVarChar(100)" />
+    <Parameter Name="Estado" Parameter="estado" Type="System.Boolean" DbType="Bit" />
+    <ElementType Name="SP_InsertarCategoriaResult">
+      <Column Name="IDCategoria" Type="System.Int32" DbType="Int" CanBeNull="true" />
+    </ElementType>
+  </Function>
+  <Function Name="dbo.SP_ModificarCategoria" Method="SP_ModificarCategoria">
+    <Parameter Name="IDCategoria" Parameter="iDCategoria" Type="System.Int32" DbType="Int" />
+    <Parameter Name="NombreCategoria" Parameter="nombreCategoria" Type="System.String" DbType="NVarChar(100)" />
+    <Parameter Name="Estado" Parameter="estado" Type="System.Boolean" DbType="Bit" />
+    <Return Type="System.Int32" />
+  </Function>
+  <Function Name="dbo.SP_EliminarCategoria" Method="SP_EliminarCategoria">
+    <Parameter Name="IDCategoria" Parameter="iDCategoria" Type="System.Int32" DbType="Int" />
+    <Return Type="System.Int32" />
+  </Function>
+  <Function Name="dbo.SP_ListarProductoFiltro" Method="SP_ListarProductoFiltro">
+    <Parameter Name="Filtro" Parameter="filtro" Type="System.String" DbType="NVarChar(150)" />
+    <Parameter Name="IDCategoria" Parameter="iDCategoria" Type="System.Int32" DbType="Int" />
+    <ElementType Name="SP_ListarProductoFiltroResult">
+      <Column Name="IDProducto" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="NombreProducto" Type="System.String" DbType="NVarChar(150) NOT NULL" CanBeNull="false" />
+      <Column Name="IDCategoria" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="NombreCategoria" Type="System.String" DbType="NVarChar(100) NOT NULL" CanBeNull="false" />
+      <Column Name="PrecioCosto" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
+      <Column Name="PrecioVenta" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
+      <Column Name="StockActual" Type="System.Decimal" DbType="Decimal(18,3) NOT NULL" CanBeNull="false" />
+      <Column Name="StockMinimo" Type="System.Decimal" DbType="Decimal(18,3) NOT NULL" CanBeNull="false" />
+      <Column Name="AplicaIva" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="Estado" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+    </ElementType>
+  </Function>
+  <Function Name="dbo.SP_ObtenerProductoPorId" Method="SP_ObtenerProductoPorId">
+    <Parameter Name="IDProducto" Parameter="iDProducto" Type="System.Int32" DbType="Int" />
+    <ElementType Name="SP_ObtenerProductoPorIdResult">
+      <Column Name="IDProducto" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="NombreProducto" Type="System.String" DbType="NVarChar(150) NOT NULL" CanBeNull="false" />
+      <Column Name="IDCategoria" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="NombreCategoria" Type="System.String" DbType="NVarChar(100) NOT NULL" CanBeNull="false" />
+      <Column Name="PrecioCosto" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
+      <Column Name="PrecioVenta" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
+      <Column Name="StockActual" Type="System.Decimal" DbType="Decimal(18,3) NOT NULL" CanBeNull="false" />
+      <Column Name="StockMinimo" Type="System.Decimal" DbType="Decimal(18,3) NOT NULL" CanBeNull="false" />
+      <Column Name="AplicaIva" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="Estado" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+    </ElementType>
+  </Function>
+  <Function Name="dbo.SP_InsertarProducto" Method="SP_InsertarProducto">
+    <Parameter Name="NombreProducto" Parameter="nombreProducto" Type="System.String" DbType="NVarChar(150)" />
+    <Parameter Name="IDCategoria" Parameter="iDCategoria" Type="System.Int32" DbType="Int" />
+    <Parameter Name="PrecioCosto" Parameter="precioCosto" Type="System.Decimal" DbType="Decimal(18,2)" />
+    <Parameter Name="PrecioVenta" Parameter="precioVenta" Type="System.Decimal" DbType="Decimal(18,2)" />
+    <Parameter Name="StockActual" Parameter="stockActual" Type="System.Decimal" DbType="Decimal(18,3)" />
+    <Parameter Name="StockMinimo" Parameter="stockMinimo" Type="System.Decimal" DbType="Decimal(18,3)" />
+    <Parameter Name="AplicaIva" Parameter="aplicaIva" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="Estado" Parameter="estado" Type="System.Boolean" DbType="Bit" />
+    <ElementType Name="SP_InsertarProductoResult">
+      <Column Name="IDProducto" Type="System.Int32" DbType="Int" CanBeNull="true" />
+    </ElementType>
+  </Function>
+  <Function Name="dbo.SP_ModificarProducto" Method="SP_ModificarProducto">
+    <Parameter Name="IDProducto" Parameter="iDProducto" Type="System.Int32" DbType="Int" />
+    <Parameter Name="NombreProducto" Parameter="nombreProducto" Type="System.String" DbType="NVarChar(150)" />
+    <Parameter Name="IDCategoria" Parameter="iDCategoria" Type="System.Int32" DbType="Int" />
+    <Parameter Name="PrecioCosto" Parameter="precioCosto" Type="System.Decimal" DbType="Decimal(18,2)" />
+    <Parameter Name="PrecioVenta" Parameter="precioVenta" Type="System.Decimal" DbType="Decimal(18,2)" />
+    <Parameter Name="StockActual" Parameter="stockActual" Type="System.Decimal" DbType="Decimal(18,3)" />
+    <Parameter Name="StockMinimo" Parameter="stockMinimo" Type="System.Decimal" DbType="Decimal(18,3)" />
+    <Parameter Name="AplicaIva" Parameter="aplicaIva" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="Estado" Parameter="estado" Type="System.Boolean" DbType="Bit" />
+    <Return Type="System.Int32" />
+  </Function>
+  <Function Name="dbo.SP_EliminarProducto" Method="SP_EliminarProducto">
+    <Parameter Name="IDProducto" Parameter="iDProducto" Type="System.Int32" DbType="Int" />
+    <Return Type="System.Int32" />
+  </Function>
+  <Function Name="dbo.SP_DescontarStockProducto" Method="SP_DescontarStockProducto">
+    <Parameter Name="IDProducto" Parameter="iDProducto" Type="System.Int32" DbType="Int" />
+    <Parameter Name="Cantidad" Parameter="cantidad" Type="System.Decimal" DbType="Decimal(18,3)" />
+    <Return Type="System.Int32" />
+  </Function>
+  <Function Name="dbo.SP_ListarClienteFiltro" Method="SP_ListarClienteFiltro">
+    <Parameter Name="Filtro" Parameter="filtro" Type="System.String" DbType="NVarChar(100)" />
+    <ElementType Name="SP_ListarClienteFiltroResult">
+      <Column Name="IDCliente" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Identificacion" Type="System.String" DbType="NVarChar(20) NOT NULL" CanBeNull="false" />
+      <Column Name="TipoIdentificacion" Type="System.String" DbType="NVarChar(30) NOT NULL" CanBeNull="false" />
+      <Column Name="NombreCliente" Type="System.String" DbType="NVarChar(100) NOT NULL" CanBeNull="false" />
+      <Column Name="ApellidoCliente" Type="System.String" DbType="NVarChar(100) NOT NULL" CanBeNull="false" />
+      <Column Name="Direccion" Type="System.String" DbType="NVarChar(250) NOT NULL" CanBeNull="false" />
+      <Column Name="Telefono" Type="System.String" DbType="NVarChar(30) NOT NULL" CanBeNull="false" />
+    </ElementType>
+  </Function>
+  <Function Name="dbo.SP_BuscarClientePorIdentificacion" Method="SP_BuscarClientePorIdentificacion">
+    <Parameter Name="Identificacion" Parameter="identificacion" Type="System.String" DbType="NVarChar(20)" />
+    <ElementType Name="SP_BuscarClientePorIdentificacionResult">
+      <Column Name="IDCliente" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Identificacion" Type="System.String" DbType="NVarChar(20) NOT NULL" CanBeNull="false" />
+      <Column Name="TipoIdentificacion" Type="System.String" DbType="NVarChar(30) NOT NULL" CanBeNull="false" />
+      <Column Name="NombreCliente" Type="System.String" DbType="NVarChar(100) NOT NULL" CanBeNull="false" />
+      <Column Name="ApellidoCliente" Type="System.String" DbType="NVarChar(100) NOT NULL" CanBeNull="false" />
+      <Column Name="Direccion" Type="System.String" DbType="NVarChar(250) NOT NULL" CanBeNull="false" />
+      <Column Name="Telefono" Type="System.String" DbType="NVarChar(30) NOT NULL" CanBeNull="false" />
+    </ElementType>
+  </Function>
+  <Function Name="dbo.SP_InsertarCliente" Method="SP_InsertarCliente">
+    <Parameter Name="Identificacion" Parameter="identificacion" Type="System.String" DbType="NVarChar(20)" />
+    <Parameter Name="TipoIdentificacion" Parameter="tipoIdentificacion" Type="System.String" DbType="NVarChar(30)" />
+    <Parameter Name="NombreCliente" Parameter="nombreCliente" Type="System.String" DbType="NVarChar(100)" />
+    <Parameter Name="ApellidoCliente" Parameter="apellidoCliente" Type="System.String" DbType="NVarChar(100)" />
+    <Parameter Name="Direccion" Parameter="direccion" Type="System.String" DbType="NVarChar(250)" />
+    <Parameter Name="Telefono" Parameter="telefono" Type="System.String" DbType="NVarChar(30)" />
+    <ElementType Name="SP_InsertarClienteResult">
+      <Column Name="IDCliente" Type="System.Int32" DbType="Int" CanBeNull="true" />
+    </ElementType>
+  </Function>
+  <Function Name="dbo.SP_ModificarCliente" Method="SP_ModificarCliente">
+    <Parameter Name="IDCliente" Parameter="iDCliente" Type="System.Int32" DbType="Int" />
+    <Parameter Name="Identificacion" Parameter="identificacion" Type="System.String" DbType="NVarChar(20)" />
+    <Parameter Name="TipoIdentificacion" Parameter="tipoIdentificacion" Type="System.String" DbType="NVarChar(30)" />
+    <Parameter Name="NombreCliente" Parameter="nombreCliente" Type="System.String" DbType="NVarChar(100)" />
+    <Parameter Name="ApellidoCliente" Parameter="apellidoCliente" Type="System.String" DbType="NVarChar(100)" />
+    <Parameter Name="Direccion" Parameter="direccion" Type="System.String" DbType="NVarChar(250)" />
+    <Parameter Name="Telefono" Parameter="telefono" Type="System.String" DbType="NVarChar(30)" />
+    <Return Type="System.Int32" />
+  </Function>
+  <Function Name="dbo.SP_EliminarCliente" Method="SP_EliminarCliente">
+    <Parameter Name="IDCliente" Parameter="iDCliente" Type="System.Int32" DbType="Int" />
+    <Return Type="System.Int32" />
+  </Function>
+  <Function Name="dbo.SP_ValidarLogin" Method="SP_ValidarLogin">
+    <Parameter Name="Username" Parameter="username" Type="System.String" DbType="NVarChar(50)" />
+    <Parameter Name="Contrasena" Parameter="contrasena" Type="System.String" DbType="NVarChar(256)" />
+    <ElementType Name="SP_ValidarLoginResult">
+      <Column Name="IDUsuario" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="NombreUsuario" Type="System.String" DbType="NVarChar(150) NOT NULL" CanBeNull="false" />
+      <Column Name="Cedula" Type="System.String" DbType="NVarChar(20) NOT NULL" CanBeNull="false" />
+      <Column Name="Username" Type="System.String" DbType="NVarChar(50) NOT NULL" CanBeNull="false" />
+      <Column Name="Contrasena" Type="System.String" DbType="NVarChar(256) NOT NULL" CanBeNull="false" />
+      <Column Name="Rol" Type="System.String" DbType="NVarChar(30) NOT NULL" CanBeNull="false" />
+      <Column Name="Estado" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+    </ElementType>
+  </Function>
+  <Function Name="dbo.SP_ListarUsuarioFiltro" Method="SP_ListarUsuarioFiltro">
+    <Parameter Name="Filtro" Parameter="filtro" Type="System.String" DbType="NVarChar(150)" />
+    <ElementType Name="SP_ListarUsuarioFiltroResult">
+      <Column Name="IDUsuario" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="NombreUsuario" Type="System.String" DbType="NVarChar(150) NOT NULL" CanBeNull="false" />
+      <Column Name="Cedula" Type="System.String" DbType="NVarChar(20) NOT NULL" CanBeNull="false" />
+      <Column Name="Username" Type="System.String" DbType="NVarChar(50) NOT NULL" CanBeNull="false" />
+      <Column Name="Rol" Type="System.String" DbType="NVarChar(30) NOT NULL" CanBeNull="false" />
+      <Column Name="Estado" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+    </ElementType>
+  </Function>
+  <Function Name="dbo.SP_InsertarUsuario" Method="SP_InsertarUsuario">
+    <Parameter Name="NombreUsuario" Parameter="nombreUsuario" Type="System.String" DbType="NVarChar(150)" />
+    <Parameter Name="Cedula" Parameter="cedula" Type="System.String" DbType="NVarChar(20)" />
+    <Parameter Name="Username" Parameter="username" Type="System.String" DbType="NVarChar(50)" />
+    <Parameter Name="Contrasena" Parameter="contrasena" Type="System.String" DbType="NVarChar(256)" />
+    <Parameter Name="Rol" Parameter="rol" Type="System.String" DbType="NVarChar(30)" />
+    <Parameter Name="Estado" Parameter="estado" Type="System.Boolean" DbType="Bit" />
+    <ElementType Name="SP_InsertarUsuarioResult">
+      <Column Name="IDUsuario" Type="System.Int32" DbType="Int" CanBeNull="true" />
+    </ElementType>
+  </Function>
+  <Function Name="dbo.SP_ModificarUsuario" Method="SP_ModificarUsuario">
+    <Parameter Name="IDUsuario" Parameter="iDUsuario" Type="System.Int32" DbType="Int" />
+    <Parameter Name="NombreUsuario" Parameter="nombreUsuario" Type="System.String" DbType="NVarChar(150)" />
+    <Parameter Name="Cedula" Parameter="cedula" Type="System.String" DbType="NVarChar(20)" />
+    <Parameter Name="Username" Parameter="username" Type="System.String" DbType="NVarChar(50)" />
+    <Parameter Name="Contrasena" Parameter="contrasena" Type="System.String" DbType="NVarChar(256)" />
+    <Parameter Name="Rol" Parameter="rol" Type="System.String" DbType="NVarChar(30)" />
+    <Parameter Name="Estado" Parameter="estado" Type="System.Boolean" DbType="Bit" />
+    <Return Type="System.Int32" />
+  </Function>
+  <Function Name="dbo.SP_EliminarUsuario" Method="SP_EliminarUsuario">
+    <Parameter Name="IDUsuario" Parameter="iDUsuario" Type="System.Int32" DbType="Int" />
+    <Return Type="System.Int32" />
+  </Function>
+  <Function Name="dbo.SP_ObtenerSiguienteNumeroFactura" Method="SP_ObtenerSiguienteNumeroFactura">
+    <ElementType Name="SP_ObtenerSiguienteNumeroFacturaResult">
+      <Column Name="UltimoNumero" Type="System.Int64" DbType="BigInt NOT NULL" CanBeNull="false" />
+      <Column Name="NumeroFactura" Type="System.String" DbType="NVarChar(30) NOT NULL" CanBeNull="false" />
+    </ElementType>
+  </Function>
+  <Function Name="dbo.SP_InsertarFactura" Method="SP_InsertarFactura">
+    <Parameter Name="NumeroFactura" Parameter="numeroFactura" Type="System.String" DbType="NVarChar(30)" />
+    <Parameter Name="FechaFactura" Parameter="fechaFactura" Type="System.DateTime" DbType="DateTime" />
+    <Parameter Name="IdCliente" Parameter="idCliente" Type="System.Int32" DbType="Int" />
+    <Parameter Name="IdUsuario" Parameter="idUsuario" Type="System.Int32" DbType="Int" />
+    <Parameter Name="Subtotal0" Parameter="subtotal0" Type="System.Decimal" DbType="Decimal(18,2)" />
+    <Parameter Name="Subtotal15" Parameter="subtotal15" Type="System.Decimal" DbType="Decimal(18,2)" />
+    <Parameter Name="Descuento" Parameter="descuento" Type="System.Decimal" DbType="Decimal(18,2)" />
+    <Parameter Name="TotalIva" Parameter="totalIva" Type="System.Decimal" DbType="Decimal(18,2)" />
+    <Parameter Name="TotalPagar" Parameter="totalPagar" Type="System.Decimal" DbType="Decimal(18,2)" />
+    <ElementType Name="SP_InsertarFacturaResult">
+      <Column Name="IDFactura" Type="System.Int32" DbType="Int" CanBeNull="true" />
+    </ElementType>
+  </Function>
+  <Function Name="dbo.SP_ListarFacturaFiltro" Method="SP_ListarFacturaFiltro">
+    <Parameter Name="Filtro" Parameter="filtro" Type="System.String" DbType="NVarChar(100)" />
+    <ElementType Name="SP_ListarFacturaFiltroResult">
+      <Column Name="IDFactura" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="NumeroFactura" Type="System.String" DbType="NVarChar(30) NOT NULL" CanBeNull="false" />
+      <Column Name="FechaFactura" Type="System.DateTime" DbType="DateTime NOT NULL" CanBeNull="false" />
+      <Column Name="IdCliente" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Identificacion" Type="System.String" DbType="NVarChar(20) NOT NULL" CanBeNull="false" />
+      <Column Name="NombreCompletoCliente" Type="System.String" DbType="NVarChar(201) NOT NULL" CanBeNull="false" />
+      <Column Name="IdUsuario" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="NombreUsuario" Type="System.String" DbType="NVarChar(150) NOT NULL" CanBeNull="false" />
+      <Column Name="Subtotal0" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
+      <Column Name="Subtotal15" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
+      <Column Name="Descuento" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
+      <Column Name="TotalIva" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
+      <Column Name="TotalPagar" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
+    </ElementType>
+  </Function>
+  <Function Name="dbo.SP_InsertarDetalleFactura" Method="SP_InsertarDetalleFactura">
+    <Parameter Name="IDFactura" Parameter="iDFactura" Type="System.Int32" DbType="Int" />
+    <Parameter Name="IDProducto" Parameter="iDProducto" Type="System.Int32" DbType="Int" />
+    <Parameter Name="Descripcion" Parameter="descripcion" Type="System.String" DbType="NVarChar(150)" />
+    <Parameter Name="Cantidad" Parameter="cantidad" Type="System.Decimal" DbType="Decimal(18,3)" />
+    <Parameter Name="PrecioUnitario" Parameter="precioUnitario" Type="System.Decimal" DbType="Decimal(18,2)" />
+    <Parameter Name="AplicaIva" Parameter="aplicaIva" Type="System.Boolean" DbType="Bit" />
+    <ElementType Name="SP_InsertarDetalleFacturaResult">
+      <Column Name="IDDetalleFactura" Type="System.Int32" DbType="Int" CanBeNull="true" />
+    </ElementType>
+  </Function>
+  <Function Name="dbo.SP_ListarDetallePorFactura" Method="SP_ListarDetallePorFactura">
+    <Parameter Name="IDFactura" Parameter="iDFactura" Type="System.Int32" DbType="Int" />
+    <ElementType Name="SP_ListarDetallePorFacturaResult">
+      <Column Name="IDDetalleFactura" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="IDFactura" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="IDProducto" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Descripcion" Type="System.String" DbType="NVarChar(150) NOT NULL" CanBeNull="false" />
+      <Column Name="Cantidad" Type="System.Decimal" DbType="Decimal(18,3) NOT NULL" CanBeNull="false" />
+      <Column Name="PrecioUnitario" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
+      <Column Name="AplicaIva" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+    </ElementType>
+  </Function>
+</Database>

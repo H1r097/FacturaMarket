@@ -172,3 +172,512 @@ BEGIN
 	FROM dbo.Categoria WHERE NombreCategoria = N'Limpieza';
 END;
 GO
+
+
+-- =========================================================
+-- PROCEDIMIENTOS ALMACENADOS (dbo.SP_*)
+-- Estilo T-SQL basado en SistemaAquaFresh (SET NOCOUNT ON,
+-- filtros con @Filtro = NULL, SCOPE_IDENTITY() en inserts)
+-- =========================================================
+
+-- =========================================================
+-- CATEGORIAS
+-- =========================================================
+CREATE OR ALTER PROCEDURE dbo.SP_ListarCategoriaFiltro
+    @Filtro NVARCHAR(100) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT IDCategoria, NombreCategoria, Estado
+    FROM dbo.Categoria
+    WHERE Estado = 1
+      AND (@Filtro IS NULL OR @Filtro = N'' OR NombreCategoria LIKE N'%' + @Filtro + N'%')
+    ORDER BY NombreCategoria;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_InsertarCategoria
+    @NombreCategoria NVARCHAR(100),
+    @Estado          BIT = 1
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO dbo.Categoria (NombreCategoria, Estado)
+    VALUES (@NombreCategoria, @Estado);
+
+    SELECT CAST(SCOPE_IDENTITY() AS INT) AS IDCategoria;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_ModificarCategoria
+    @IDCategoria     INT,
+    @NombreCategoria NVARCHAR(100),
+    @Estado          BIT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.Categoria
+    SET NombreCategoria = @NombreCategoria,
+        Estado = @Estado
+    WHERE IDCategoria = @IDCategoria;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_EliminarCategoria
+    @IDCategoria INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.Categoria
+    SET Estado = 0
+    WHERE IDCategoria = @IDCategoria;
+END
+GO
+
+-- =========================================================
+-- PRODUCTOS
+-- =========================================================
+CREATE OR ALTER PROCEDURE dbo.SP_ListarProductoFiltro
+    @Filtro      NVARCHAR(150) = NULL,
+    @IDCategoria INT = 0
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT p.IDProducto,
+           p.NombreProducto,
+           p.IDCategoria,
+           c.NombreCategoria,
+           p.PrecioCosto,
+           p.PrecioVenta,
+           p.StockActual,
+           p.StockMinimo,
+           p.AplicaIva,
+           p.Estado
+    FROM dbo.Producto p
+    INNER JOIN dbo.Categoria c ON p.IDCategoria = c.IDCategoria
+    WHERE p.Estado = 1
+      AND (@IDCategoria IS NULL OR @IDCategoria = 0 OR p.IDCategoria = @IDCategoria)
+      AND (@Filtro IS NULL OR @Filtro = N'' OR p.NombreProducto LIKE N'%' + @Filtro + N'%')
+    ORDER BY p.NombreProducto;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_ObtenerProductoPorId
+    @IDProducto INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT p.IDProducto,
+           p.NombreProducto,
+           p.IDCategoria,
+           c.NombreCategoria,
+           p.PrecioCosto,
+           p.PrecioVenta,
+           p.StockActual,
+           p.StockMinimo,
+           p.AplicaIva,
+           p.Estado
+    FROM dbo.Producto p
+    INNER JOIN dbo.Categoria c ON p.IDCategoria = c.IDCategoria
+    WHERE p.IDProducto = @IDProducto AND p.Estado = 1;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_InsertarProducto
+    @NombreProducto NVARCHAR(150),
+    @IDCategoria    INT,
+    @PrecioCosto    DECIMAL(18,2),
+    @PrecioVenta    DECIMAL(18,2),
+    @StockActual    DECIMAL(18,3),
+    @StockMinimo    DECIMAL(18,3),
+    @AplicaIva      BIT,
+    @Estado         BIT = 1
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO dbo.Producto
+        (NombreProducto, IDCategoria, PrecioCosto, PrecioVenta, StockActual, StockMinimo, AplicaIva, Estado)
+    VALUES
+        (@NombreProducto, @IDCategoria, @PrecioCosto, @PrecioVenta, @StockActual, @StockMinimo, @AplicaIva, @Estado);
+
+    SELECT CAST(SCOPE_IDENTITY() AS INT) AS IDProducto;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_ModificarProducto
+    @IDProducto     INT,
+    @NombreProducto NVARCHAR(150),
+    @IDCategoria    INT,
+    @PrecioCosto    DECIMAL(18,2),
+    @PrecioVenta    DECIMAL(18,2),
+    @StockActual    DECIMAL(18,3),
+    @StockMinimo    DECIMAL(18,3),
+    @AplicaIva      BIT,
+    @Estado         BIT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.Producto
+    SET NombreProducto = @NombreProducto,
+        IDCategoria = @IDCategoria,
+        PrecioCosto = @PrecioCosto,
+        PrecioVenta = @PrecioVenta,
+        StockActual = @StockActual,
+        StockMinimo = @StockMinimo,
+        AplicaIva = @AplicaIva,
+        Estado = @Estado
+    WHERE IDProducto = @IDProducto;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_EliminarProducto
+    @IDProducto INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.Producto
+    SET Estado = 0
+    WHERE IDProducto = @IDProducto;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_DescontarStockProducto
+    @IDProducto INT,
+    @Cantidad   DECIMAL(18,3)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @StockDisponible DECIMAL(18,3);
+
+    SELECT @StockDisponible = StockActual
+    FROM dbo.Producto WITH (UPDLOCK, ROWLOCK)
+    WHERE IDProducto = @IDProducto AND Estado = 1;
+
+    IF @StockDisponible IS NULL
+    BEGIN
+        RAISERROR(N'No existe un producto activo con ID %d.', 16, 1, @IDProducto);
+        RETURN;
+    END
+
+    IF @StockDisponible < @Cantidad
+    BEGIN
+        RAISERROR(N'Existencias insuficientes para el producto con ID %d.', 16, 1, @IDProducto);
+        RETURN;
+    END
+
+    UPDATE dbo.Producto
+    SET StockActual = StockActual - @Cantidad
+    WHERE IDProducto = @IDProducto AND Estado = 1 AND StockActual >= @Cantidad;
+END
+GO
+
+-- =========================================================
+-- CLIENTES
+-- =========================================================
+CREATE OR ALTER PROCEDURE dbo.SP_ListarClienteFiltro
+    @Filtro NVARCHAR(100) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT IDCliente, Identificacion, TipoIdentificacion, NombreCliente,
+           ApellidoCliente, Direccion, Telefono
+    FROM dbo.Cliente
+    WHERE @Filtro IS NULL OR @Filtro = N''
+       OR Identificacion LIKE N'%' + @Filtro + N'%'
+       OR NombreCliente LIKE N'%' + @Filtro + N'%'
+       OR ApellidoCliente LIKE N'%' + @Filtro + N'%'
+    ORDER BY ApellidoCliente, NombreCliente;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_BuscarClientePorIdentificacion
+    @Identificacion NVARCHAR(20)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT IDCliente, Identificacion, TipoIdentificacion, NombreCliente,
+           ApellidoCliente, Direccion, Telefono
+    FROM dbo.Cliente
+    WHERE Identificacion = @Identificacion;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_InsertarCliente
+    @Identificacion     NVARCHAR(20),
+    @TipoIdentificacion NVARCHAR(30),
+    @NombreCliente      NVARCHAR(100),
+    @ApellidoCliente    NVARCHAR(100),
+    @Direccion          NVARCHAR(250) = N'',
+    @Telefono           NVARCHAR(30)  = N''
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO dbo.Cliente
+        (Identificacion, TipoIdentificacion, NombreCliente, ApellidoCliente, Direccion, Telefono)
+    VALUES
+        (@Identificacion, @TipoIdentificacion, @NombreCliente, @ApellidoCliente, ISNULL(@Direccion, N''), ISNULL(@Telefono, N''));
+
+    SELECT CAST(SCOPE_IDENTITY() AS INT) AS IDCliente;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_ModificarCliente
+    @IDCliente          INT,
+    @Identificacion     NVARCHAR(20),
+    @TipoIdentificacion NVARCHAR(30),
+    @NombreCliente      NVARCHAR(100),
+    @ApellidoCliente    NVARCHAR(100),
+    @Direccion          NVARCHAR(250) = N'',
+    @Telefono           NVARCHAR(30)  = N''
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.Cliente
+    SET Identificacion = @Identificacion,
+        TipoIdentificacion = @TipoIdentificacion,
+        NombreCliente = @NombreCliente,
+        ApellidoCliente = @ApellidoCliente,
+        Direccion = ISNULL(@Direccion, N''),
+        Telefono = ISNULL(@Telefono, N'')
+    WHERE IDCliente = @IDCliente;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_EliminarCliente
+    @IDCliente INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DELETE FROM dbo.Cliente
+    WHERE IDCliente = @IDCliente;
+END
+GO
+
+-- =========================================================
+-- USUARIOS
+-- =========================================================
+CREATE OR ALTER PROCEDURE dbo.SP_ValidarLogin
+    @Username   NVARCHAR(50),
+    @Contrasena NVARCHAR(256)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT IDUsuario, NombreUsuario, Cedula, Username, Contrasena, Rol, Estado
+    FROM dbo.Usuario
+    WHERE Username = @Username
+      AND Contrasena = @Contrasena
+      AND Estado = 1;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_ListarUsuarioFiltro
+    @Filtro NVARCHAR(150) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT IDUsuario, NombreUsuario, Cedula, Username, Rol, Estado
+    FROM dbo.Usuario
+    WHERE @Filtro IS NULL OR @Filtro = N''
+       OR NombreUsuario LIKE N'%' + @Filtro + N'%'
+       OR Cedula LIKE N'%' + @Filtro + N'%'
+       OR Username LIKE N'%' + @Filtro + N'%'
+       OR Rol LIKE N'%' + @Filtro + N'%'
+    ORDER BY NombreUsuario;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_InsertarUsuario
+    @NombreUsuario NVARCHAR(150),
+    @Cedula        NVARCHAR(20),
+    @Username      NVARCHAR(50),
+    @Contrasena    NVARCHAR(256),
+    @Rol           NVARCHAR(30),
+    @Estado        BIT = 1
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO dbo.Usuario (NombreUsuario, Cedula, Username, Contrasena, Rol, Estado)
+    VALUES (@NombreUsuario, @Cedula, @Username, @Contrasena, @Rol, @Estado);
+
+    SELECT CAST(SCOPE_IDENTITY() AS INT) AS IDUsuario;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_ModificarUsuario
+    @IDUsuario     INT,
+    @NombreUsuario NVARCHAR(150),
+    @Cedula        NVARCHAR(20),
+    @Username      NVARCHAR(50),
+    @Contrasena    NVARCHAR(256),
+    @Rol           NVARCHAR(30),
+    @Estado        BIT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.Usuario
+    SET NombreUsuario = @NombreUsuario,
+        Cedula = @Cedula,
+        Username = @Username,
+        Contrasena = @Contrasena,
+        Rol = @Rol,
+        Estado = @Estado
+    WHERE IDUsuario = @IDUsuario;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_EliminarUsuario
+    @IDUsuario INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.Usuario
+    SET Estado = 0
+    WHERE IDUsuario = @IDUsuario;
+END
+GO
+
+-- =========================================================
+-- CONTROL FACTURA
+-- =========================================================
+CREATE OR ALTER PROCEDURE dbo.SP_ObtenerSiguienteNumeroFactura
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @Consecutivo TABLE (UltimoNumero BIGINT);
+
+    UPDATE dbo.ControlFactura WITH (ROWLOCK)
+    SET UltimoNumero = UltimoNumero + 1
+    OUTPUT INSERTED.UltimoNumero INTO @Consecutivo
+    WHERE Codigo = 1;
+
+    IF NOT EXISTS (SELECT 1 FROM @Consecutivo)
+    BEGIN
+        RAISERROR(N'No existe el contador de facturas en dbo.ControlFactura.', 16, 1);
+        RETURN;
+    END
+
+    SELECT UltimoNumero,
+           N'001-001-' + RIGHT(REPLICATE(N'0', 9) + CAST(UltimoNumero AS NVARCHAR(20)), 9) AS NumeroFactura
+    FROM @Consecutivo;
+END
+GO
+
+-- =========================================================
+-- FACTURAS (cabecera)
+-- =========================================================
+CREATE OR ALTER PROCEDURE dbo.SP_InsertarFactura
+    @NumeroFactura NVARCHAR(30),
+    @FechaFactura  DATETIME,
+    @IdCliente     INT,
+    @IdUsuario     INT,
+    @Subtotal0     DECIMAL(18,2),
+    @Subtotal15    DECIMAL(18,2),
+    @Descuento     DECIMAL(18,2),
+    @TotalIva      DECIMAL(18,2),
+    @TotalPagar    DECIMAL(18,2)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO dbo.Factura
+        (NumeroFactura, FechaFactura, IdCliente, IdUsuario, Subtotal0, Subtotal15, Descuento, TotalIva, TotalPagar)
+    VALUES
+        (@NumeroFactura, @FechaFactura, @IdCliente, @IdUsuario, @Subtotal0, @Subtotal15, @Descuento, @TotalIva, @TotalPagar);
+
+    SELECT CAST(SCOPE_IDENTITY() AS INT) AS IDFactura;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_ListarFacturaFiltro
+    @Filtro NVARCHAR(100) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT f.IDFactura,
+           f.NumeroFactura,
+           f.FechaFactura,
+           f.IdCliente,
+           c.Identificacion,
+           c.NombreCliente + N' ' + c.ApellidoCliente AS NombreCompletoCliente,
+           f.IdUsuario,
+           u.NombreUsuario,
+           f.Subtotal0,
+           f.Subtotal15,
+           f.Descuento,
+           f.TotalIva,
+           f.TotalPagar
+    FROM dbo.Factura f
+    INNER JOIN dbo.Cliente c ON f.IdCliente = c.IDCliente
+    INNER JOIN dbo.Usuario u ON f.IdUsuario = u.IDUsuario
+    WHERE @Filtro IS NULL OR @Filtro = N''
+       OR f.NumeroFactura LIKE N'%' + @Filtro + N'%'
+       OR c.Identificacion LIKE N'%' + @Filtro + N'%'
+       OR c.NombreCliente LIKE N'%' + @Filtro + N'%'
+       OR c.ApellidoCliente LIKE N'%' + @Filtro + N'%'
+    ORDER BY f.FechaFactura DESC, f.IDFactura DESC;
+END
+GO
+
+-- =========================================================
+-- DETALLE FACTURA
+-- =========================================================
+CREATE OR ALTER PROCEDURE dbo.SP_InsertarDetalleFactura
+    @IDFactura      INT,
+    @IDProducto     INT,
+    @Descripcion    NVARCHAR(150),
+    @Cantidad       DECIMAL(18,3),
+    @PrecioUnitario DECIMAL(18,2),
+    @AplicaIva      BIT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO dbo.DetalleFactura
+        (IDFactura, IDProducto, Descripcion, Cantidad, PrecioUnitario, AplicaIva)
+    VALUES
+        (@IDFactura, @IDProducto, @Descripcion, @Cantidad, @PrecioUnitario, @AplicaIva);
+
+    SELECT CAST(SCOPE_IDENTITY() AS INT) AS IDDetalleFactura;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_ListarDetallePorFactura
+    @IDFactura INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT IDDetalleFactura,
+           IDFactura,
+           IDProducto,
+           Descripcion,
+           Cantidad,
+           PrecioUnitario,
+           AplicaIva
+    FROM dbo.DetalleFactura
+    WHERE IDFactura = @IDFactura
+    ORDER BY IDDetalleFactura;
+END
+GO

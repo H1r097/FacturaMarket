@@ -130,10 +130,11 @@ La solución (`SistemaAquaFresh_1.0.0.slnx`) agrupa **5 proyectos independientes
   - `Microsoft.SqlServer.Types` (versiones `170.1000.7` / `14.0.314.76` — incluso con conflicto de versiones entre `Datos` y `Web` que obligó a `bindingRedirect`).
 - **Reportes**: `Microsoft.ReportingServices.ReportViewerControl.Winforms` y `.WebForms` (`150.1652.0`).
 - **Web (ASP.NET Web Forms)**: `bootstrap` (`5.2.3`), `jQuery` (`3.7.0`), `Microsoft.AspNet.FriendlyUrls`, `Microsoft.AspNet.Web.Optimization`, `Newtonsoft.Json` (`13.0.3`), `Microsoft.CodeDom.Providers.DotNetCompilerPlatform` (`2.0.1`).
-- **En ProyectoFacturaMarket (acceso a datos con LINQ to SQL)**:
-  - La capa `Datos` usará **LINQ to SQL** (`System.Data.Linq` del framework + archivo `MinisuperDB.dbml` y `MinisuperDBDataContext` generado/parcial), **sin ADO.NET manual (`SqlConnection`/`SqlCommand`)**.
-  - `Datos` referenciará `System.Data.Linq`, `System.Configuration` y `System.Transactions` (ensamblados nativos de `.NET Framework 4.7.2`, sin necesidad de paquetes NuGet adicionales para el acceso a datos).
-  - Para operaciones multi-tabla atómicas (como `RegistrarFactura` que actualiza `ControlFactura`, inserta `Factura` y `DetalleFactura`, y descuenta `StockActual` en `Producto`), se utiliza `TransactionScope` o `DataContext.Connection.BeginTransaction()` + `SubmitChanges()`.
+- **En ProyectoFacturaMarket (acceso a datos con LINQ to SQL y procedimientos `dbo.SP_*`)**:
+  - La capa `Datos` usará **LINQ to SQL** (`System.Data.Linq` del framework + archivo `MinisuperDB.dbml` y `MinisuperDBDataContext`), **sin ADO.NET manual (`SqlConnection`/`SqlCommand`)**.
+  - Todas las operaciones CRUD y consultas sobre las 7 tablas se ejecutan mediante **Procedimientos Almacenados con prefijo `dbo.SP_`** (a diferencia de `CP_` en AquaFresh), siguiendo el mismo estilo T-SQL (`CREATE OR ALTER PROCEDURE`, `SET NOCOUNT ON`, filtros con `@Filtro = NULL` y `SCOPE_IDENTITY()` en inserciones), mapeados como métodos `[Function(Name="dbo.SP_...")]` en `MinisuperDBDataContext`.
+  - `Datos` referenciará únicamente a `Entidades`, `System.Data.Linq`, `System.Configuration` y `System.Transactions` (ensamblados nativos de `.NET Framework 4.7.2`, sin paquetes NuGet adicionales).
+  - Para operaciones multi-tabla atómicas (como `RegistrarFactura`: `SP_ObtenerSiguienteNumeroFactura`, `SP_InsertarFactura`, `SP_DescontarStockProducto` y `SP_InsertarDetalleFactura`), se utiliza `TransactionScope` envolviendo el `MinisuperDBDataContext`.
 
 ### Cadenas de conexión
 - En aplicaciones multicapa .NET Framework, **el archivo de configuración activo en tiempo de ejecución siempre es el del proyecto de inicio** (`App.config` en Escritorio y `Web.config` en Web).
