@@ -140,3 +140,18 @@ La solución (`SistemaAquaFresh_1.0.0.slnx`) agrupa **5 proyectos independientes
 - En aplicaciones multicapa .NET Framework, **el archivo de configuración activo en tiempo de ejecución siempre es el del proyecto de inicio** (`App.config` en Escritorio y `Web.config` en Web).
 - Por ello, el `MinisuperDBDataContext` en `Datos` leerá `ConfigurationManager.ConnectionStrings["MinisuperDB"]` (con respaldo a `Datos.Properties.Settings.MinisuperDBConnectionString`), y la etiqueta `<connectionStrings>` con clave `MinisuperDB` se declarará tanto en el `App.config` de Escritorio como en el `Web.config` del proyecto Web.
 
+
+
+---
+
+## 5. Flujo de Acceso y Control de Roles en Web vs. Escritorio (`FacturaMarket`)
+
+- **Aplicación de Escritorio (`ProyectoFacturaMarket` - WinForms)**:
+  - Mantiene **inicio de sesión obligatorio** (`Seguridad\Form1.cs`) orientado al personal interno del minimarket (`Administrador` y `Cajero`), controlando el acceso a módulos desde `Principal.cs` a través de `Controlador`.
+- **Aplicación Web (`ProyectoFacturaMarket_Web` - ASP.NET Web Forms)**:
+  - **Catálogo público inicial (`Default.aspx`)**: cualquier visitante puede explorar productos, buscar, filtrar por categoría, ver stock e imágenes locales (`Content/img/productos/`) y agregar productos a su carrito sin iniciar sesión obligatoriamente.
+  - **Mi cuenta (`Seguridad\Login.aspx` y `Seguridad\Registro.aspx`)**: permite iniciar sesión o crear una nueva cuenta con rol `"Cliente"` invocando `UsuarioLN.RegistrarUsuario` (`dbo.SP_InsertarUsuario`) y vinculando su ficha en `dbo.Cliente` (`dbo.SP_InsertarCliente`).
+  - **Control de roles estricto en UI y Code-Behind**:
+    - **Visitante / Rol `Cliente`**: acceso únicamente al catálogo (`Default.aspx`), carrito/compra (`Facturacion\Facturacion.aspx`) y `Mi cuenta`. No ve menús administrativos y cualquier intento directo por URL a `Inventario\Categorias.aspx`, `Inventario\Productos.aspx` o `Inventario\Inventario.aspx` redirige a `Default.aspx` en `Page_Init`.
+    - **Rol `Administrador`**: habilita los módulos administrativos (`Inventario`, `Productos`, `Categorías`) y el historial reciente de facturas.
+  - **Codificación UTF-8**: `Web.config` define `<globalization fileEncoding="utf-8" requestEncoding="utf-8" responseEncoding="utf-8" ... />` para evitar caracteres rotos (`Ã³`, `Ã±`, etc.) en Windows/IIS Express.

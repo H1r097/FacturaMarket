@@ -20,21 +20,26 @@
                                 <i class="bi bi-basket2-fill me-1"></i>FacturaMarket
                             </span>
                         </div>
-                        <h2 class="fw-bold mb-3">Gestión ágil para tu Minimarket</h2>
+                        <h2 class="fw-bold mb-3">Tu minimarket en línea</h2>
                         <p class="opacity-75 mb-4">
-                            Controla tu punto de venta, desglose tributario (0% y 15% IVA) e inventario en tiempo real desde la web.
+                            Inicia sesión con tu cuenta de cliente para completar tus pedidos rápidamente, o ingresa como administrador para gestionar el inventario.
                         </p>
                     </div>
                     <div class="small opacity-75">
-                        <div class="mb-2"><i class="bi bi-check-circle-fill text-warning me-2"></i>Facturación transaccional con descuento automático de stock</div>
-                        <div class="mb-2"><i class="bi bi-check-circle-fill text-warning me-2"></i>Alertas visuales de stock bajo y agotado</div>
-                        <div><i class="bi bi-check-circle-fill text-warning me-2"></i>Acceso seguro basado en roles</div>
+                        <div class="mb-2"><i class="bi bi-check-circle-fill text-warning me-2"></i>Catálogo actualizado en tiempo real</div>
+                        <div class="mb-2"><i class="bi bi-check-circle-fill text-warning me-2"></i>Carrito rápido con validación de stock</div>
+                        <div><i class="bi bi-check-circle-fill text-warning me-2"></i>Acceso personalizado según tu rol</div>
                     </div>
                 </div>
                 <div class="col-md-7 p-4 p-md-5 bg-white">
-                    <div class="mb-4">
-                        <h3 class="fw-bold mb-1">Bienvenido</h3>
-                        <p class="text-muted mb-0">Ingresa tus credenciales para acceder al sistema.</p>
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h3 class="fw-bold mb-1">Iniciar sesión</h3>
+                            <p class="text-muted mb-0">Accede a tu cuenta de FacturaMarket.</p>
+                        </div>
+                        <a href="~/Default.aspx" runat="server" class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Tienda
+                        </a>
                     </div>
 
                     <asp:Panel ID="pnlError" runat="server" Visible="false" CssClass="alert alert-danger d-flex align-items-center gap-2" role="alert">
@@ -46,7 +51,7 @@
                         <label for="txtUsuario" class="form-label fw-semibold">Usuario</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
-                            <asp:TextBox ID="txtUsuario" runat="server" CssClass="form-control" placeholder="Ej. admin" />
+                            <asp:TextBox ID="txtUsuario" runat="server" CssClass="form-control" placeholder="Ej. usuario o admin" />
                         </div>
                     </div>
 
@@ -54,12 +59,19 @@
                         <label for="txtClave" class="form-label fw-semibold">Contraseña</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
-                            <asp:TextBox ID="txtClave" runat="server" TextMode="Password" CssClass="form-control" placeholder="Ingrese su contraseña" />
+                            <asp:TextBox ID="txtClave" runat="server" TextMode="Password" CssClass="form-control" placeholder="Ingresa tu contraseña" />
                         </div>
                     </div>
 
-                    <div class="d-grid gap-2">
-                        <asp:Button ID="btnIngresar" runat="server" Text="Ingresar al Sistema" CssClass="btn btn-fm-primary btn-lg" OnClick="btnIngresar_Click" />
+                    <div class="d-grid gap-2 mb-4">
+                        <asp:Button ID="btnIngresar" runat="server" Text="Ingresar" CssClass="btn btn-fm-primary btn-lg" OnClick="btnIngresar_Click" />
+                    </div>
+
+                    <div class="text-center border-top pt-3">
+                        <span class="text-muted small">¿Aún no tienes cuenta?</span>
+                        <a href="~/Seguridad/Registro.aspx" runat="server" class="fw-semibold text-decoration-none ms-1" style="color: #0F766E;">
+                            Crear cuenta de cliente
+                        </a>
                     </div>
                 </div>
             </div>

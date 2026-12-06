@@ -3,6 +3,7 @@ using Controlador.Facturacion;
 using Controlador.Inventario;
 using Entidades.Facturacion;
 using Entidades.Inventario;
+using ProyectoFacturaMarket_Web.Inventario;
 using ProyectoFacturaMarket_Web.Seguridad;
 using System;
 using System.Collections.Generic;
@@ -46,6 +47,10 @@ namespace ProyectoFacturaMarket_Web.Facturacion
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            pnlRequiereCuenta.Visible = !SesionWeb.EstaAutenticado;
+            btnGuardarFactura.Enabled = SesionWeb.EstaAutenticado;
+            pnlFacturasRecientes.Visible = SesionWeb.EsAdmin;
+
             if (!IsPostBack)
             {
                 string busquedaInicial = Request.QueryString["q"];
@@ -53,10 +58,35 @@ namespace ProyectoFacturaMarket_Web.Facturacion
                     txtBuscarProducto.Text = busquedaInicial.Trim();
 
                 CargarCategorias();
-                CargarConsumidorFinal();
+                CargarClienteInicial();
                 CargarCatalogo();
                 EnlazarCarritoYTotales();
-                CargarFacturasRecientes();
+
+                if (SesionWeb.EsAdmin)
+                    CargarFacturasRecientes();
+            }
+        }
+
+        private void CargarClienteInicial()
+        {
+            try
+            {
+                if (SesionWeb.EstaAutenticado && !string.IsNullOrWhiteSpace(SesionWeb.UsuarioActual.Cedula))
+                {
+                    Cliente clienteUsuario = clienteLN.BuscarPorIdentificacion(SesionWeb.UsuarioActual.Cedula);
+                    if (clienteUsuario != null)
+                    {
+                        MostrarCliente(clienteUsuario);
+                        btnRegistrarCliente.Visible = false;
+                        return;
+                    }
+                }
+
+                CargarConsumidorFinal();
+            }
+            catch (ControladorExcepciones ex)
+            {
+                MostrarMensaje(ex.Message, false);
             }
         }
 
@@ -138,9 +168,8 @@ namespace ProyectoFacturaMarket_Web.Facturacion
             try
             {
                 Factura totales = facturaLN.CalcularTotales(Carrito, descuento);
-                lblSubtotal0.Text = totales.Subtotal0.ToString("N2", CultureInfo.CurrentCulture);
-                lblSubtotal15.Text = totales.Subtotal15.ToString("N2", CultureInfo.CurrentCulture);
-                lblIva.Text = totales.TotalIva.ToString("N2", CultureInfo.CurrentCulture);
+                decimal subtotalGeneral = totales.Subtotal0 + totales.Subtotal15;
+                lblSubtotal.Text = subtotalGeneral.ToString("N2", CultureInfo.CurrentCulture);
                 lblTotalPagar.Text = totales.TotalPagar.ToString("N2", CultureInfo.CurrentCulture);
             }
             catch (ControladorExcepciones ex)
@@ -247,7 +276,7 @@ namespace ProyectoFacturaMarket_Web.Facturacion
 
                 if (!facturaLN.ValidarStockDisponible(producto, cantidadActual, cantidad, out decimal disponible))
                 {
-                    MostrarMensaje("Stock insuficiente. Máximo disponible para agregar: " + disponible.ToString("N3", CultureInfo.CurrentCulture), false);
+                    MostrarMensaje("Stock insuficiente. Máximo disponible para agregar: " + disponible.ToString("N2", CultureInfo.CurrentCulture), false);
                     return;
                 }
 
@@ -289,7 +318,7 @@ namespace ProyectoFacturaMarket_Web.Facturacion
             Carrito = new List<DetalleFactura>();
             txtDescuento.Text = "0.00";
             txtCantidadAgregar.Text = "1";
-            CargarConsumidorFinal();
+            CargarClienteInicial();
             CargarCatalogo();
             EnlazarCarritoYTotales();
         }
@@ -297,6 +326,12 @@ namespace ProyectoFacturaMarket_Web.Facturacion
         protected void btnGuardarFactura_Click(object sender, EventArgs e)
         {
             pnlMensaje.Visible = false;
+
+            if (!SesionWeb.EstaAutenticado)
+            {
+                MostrarMensaje("Inicia sesión o crea tu cuenta de cliente antes de emitir la factura.", false);
+                return;
+            }
 
             if (!decimal.TryParse(txtDescuento.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out decimal descuento))
             {
@@ -311,20 +346,22 @@ namespace ProyectoFacturaMarket_Web.Facturacion
                     FechaFactura = DateTime.Now,
                     IdCliente = ClienteActual == null ? 0 : ClienteActual.IDCliente,
                     Cliente = ClienteActual,
-                    IdUsuario = SesionWeb.UsuarioActual == null ? 0 : SesionWeb.UsuarioActual.IDUsuario,
+                    IdUsuario = SesionWeb.UsuarioActual.IDUsuario,
                     Descuento = descuento,
                     Detalles = new List<DetalleFactura>(Carrito)
                 };
 
                 facturaLN.RegistrarFactura(factura, factura.Detalles);
-                MostrarMensaje("Factura " + factura.NumeroFactura + " registrada correctamente por $" + factura.TotalPagar.ToString("N2", CultureInfo.CurrentCulture) + ".", true);
+                MostrarMensaje("Compra confirmada. Factura " + factura.NumeroFactura + " emitida por $" + factura.TotalPagar.ToString("N2", CultureInfo.CurrentCulture) + ".", true);
 
                 Carrito = new List<DetalleFactura>();
                 txtDescuento.Text = "0.00";
-                CargarConsumidorFinal();
+                CargarClienteInicial();
                 CargarCatalogo();
                 EnlazarCarritoYTotales();
-                CargarFacturasRecientes();
+
+                if (SesionWeb.EsAdmin)
+                    CargarFacturasRecientes();
             }
             catch (ControladorExcepciones ex)
             {
@@ -334,6 +371,11 @@ namespace ProyectoFacturaMarket_Web.Facturacion
             {
                 MostrarMensaje("Error inesperado al emitir la factura: " + ex.Message, false);
             }
+        }
+
+        protected string ObtenerImagen(string nombreProducto, string nombreCategoria)
+        {
+            return CatalogoImagenes.ObtenerRuta(nombreProducto, nombreCategoria);
         }
 
         protected string ObtenerClaseBadgeStock(string estado)

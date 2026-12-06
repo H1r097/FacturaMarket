@@ -1,12 +1,17 @@
-<%@ Page Title="Punto de Venta" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Facturacion.aspx.cs" Inherits="ProyectoFacturaMarket_Web.Facturacion.Facturacion" %>
+<%@ Page Title="Mi Carrito y Compra" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Facturacion.aspx.cs" Inherits="ProyectoFacturaMarket_Web.Facturacion.Facturacion" %>
 
 <asp:Content ID="ContentMain" ContentPlaceHolderID="MainContent" runat="server">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <div>
-            <h2 class="fw-bold mb-0"><i class="bi bi-cart4 text-success me-2"></i>Punto de Venta (POS)</h2>
-            <small class="text-muted">Selecciona productos del catálogo, verifica existencias en tiempo real y emite tu factura.</small>
+            <h2 class="fw-bold mb-0"><i class="bi bi-cart4 text-success me-2"></i>Mi Carrito y Facturación</h2>
+            <small class="text-muted">Revisa tus productos seleccionados, verifica existencias y completa tu compra.</small>
         </div>
-        <asp:Button ID="btnNuevaFactura" runat="server" Text="Nueva Factura" CssClass="btn btn-outline-secondary btn-sm" OnClick="btnNuevaFactura_Click" />
+        <div class="d-flex gap-2">
+            <a href="~/Default.aspx" runat="server" class="btn btn-fm-outline btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Seguir comprando
+            </a>
+            <asp:Button ID="btnNuevaFactura" runat="server" Text="Vaciar carrito" CssClass="btn btn-outline-secondary btn-sm" OnClick="btnNuevaFactura_Click" />
+        </div>
     </div>
 
     <asp:Panel ID="pnlMensaje" runat="server" Visible="false" CssClass="alert d-flex align-items-center gap-2 mb-3">
@@ -14,12 +19,11 @@
     </asp:Panel>
 
     <div class="row g-4">
-        <!-- Columna izquierda: Cliente + Catálogo de Productos -->
+        <!-- Columna izquierda: Datos de Cliente + Catalogo rapido -->
         <div class="col-lg-7">
-            <!-- Datos del Cliente -->
             <div class="fm-card mb-4">
                 <div class="fm-card-header d-flex justify-content-between align-items-center">
-                    <span><i class="bi bi-person-vcard text-success me-2"></i>Cliente de la Factura</span>
+                    <span><i class="bi bi-person-vcard text-success me-2"></i>Datos del Cliente</span>
                     <asp:Button ID="btnConsumidorFinal" runat="server" Text="Consumidor Final" CssClass="btn btn-sm btn-outline-success" OnClick="btnConsumidorFinal_Click" />
                 </div>
                 <div class="p-3">
@@ -46,13 +50,13 @@
                 </div>
             </div>
 
-            <!-- Catálogo de Productos estilo supermercado -->
+            <!-- Catalogo rapido -->
             <div class="fm-card">
                 <div class="fm-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <span><i class="bi bi-grid-3x3-gap-fill text-success me-2"></i>Catálogo de Productos</span>
+                    <span><i class="bi bi-grid-3x3-gap-fill text-success me-2"></i>Agregar más productos</span>
                     <div class="d-flex gap-2 flex-wrap">
                         <asp:DropDownList ID="ddlCategoria" runat="server" CssClass="form-select form-select-sm" style="width:170px;" AutoPostBack="true" OnSelectedIndexChanged="FiltrosCatalogo_Changed" />
-                        <div class="input-group input-group-sm" style="width:220px;">
+                        <div class="input-group input-group-sm" style="width:210px;">
                             <asp:TextBox ID="txtBuscarProducto" runat="server" CssClass="form-control" placeholder="Filtrar producto..." />
                             <asp:Button ID="btnFiltrarCatalogo" runat="server" Text="Ir" CssClass="btn btn-fm-primary" OnClick="FiltrosCatalogo_Changed" />
                         </div>
@@ -64,26 +68,31 @@
                             <label class="small fw-semibold text-muted mb-0">Cantidad a agregar:</label>
                         </div>
                         <div class="col-auto">
-                            <asp:TextBox ID="txtCantidadAgregar" runat="server" CssClass="form-control form-control-sm" Text="1" style="width:90px;" />
+                            <asp:TextBox ID="txtCantidadAgregar" runat="server" CssClass="form-control form-control-sm" Text="1" style="width:85px;" />
                         </div>
                     </div>
 
                     <div class="table-responsive">
                         <asp:GridView ID="gvCatalogo" runat="server" AutoGenerateColumns="False" CssClass="table table-hover fm-table mb-0"
-                            GridLines="None" OnRowCommand="gvCatalogo_RowCommand" EmptyDataText="No se encontraron productos activos.">
+                            GridLines="None" OnRowCommand="gvCatalogo_RowCommand" EmptyDataText="No se encontraron productos disponibles.">
                             <Columns>
+                                <asp:TemplateField HeaderText="">
+                                    <ItemTemplate>
+                                        <img src='<%# ResolveUrl(ObtenerImagen(Eval("NombreProducto").ToString(), Eval("NombreCategoria").ToString())) %>'
+                                             alt='<%# Eval("NombreProducto") %>' class="fm-thumb-sm" />
+                                    </ItemTemplate>
+                                </asp:TemplateField>
                                 <asp:BoundField DataField="NombreProducto" HeaderText="Producto" />
                                 <asp:BoundField DataField="NombreCategoria" HeaderText="Categoría" />
                                 <asp:TemplateField HeaderText="Precio">
                                     <ItemTemplate>
                                         <span class="fm-price-tag">$<%# Eval("PrecioVenta", "{0:N2}") %></span>
-                                        <div class="small text-muted">IVA <%# Eval("TarifaIva") %></div>
                                     </ItemTemplate>
                                 </asp:TemplateField>
                                 <asp:TemplateField HeaderText="Stock">
                                     <ItemTemplate>
                                         <span class='badge <%# ObtenerClaseBadgeStock(Eval("EstadoStock").ToString()) %>'>
-                                            <%# Eval("StockActual", "{0:N2}") %> · <%# Eval("EstadoStock") %>
+                                            <%# Eval("StockActual", "{0:N0}") %>
                                         </span>
                                     </ItemTemplate>
                                 </asp:TemplateField>
@@ -104,11 +113,11 @@
         <!-- Columna derecha: Carrito y Checkout -->
         <div class="col-lg-5">
             <div class="fm-checkout-box p-3 p-md-4 mb-4">
-                <h5 class="fw-bold mb-3"><i class="bi bi-bag-check-fill text-success me-2"></i>Detalle de Venta</h5>
+                <h5 class="fw-bold mb-3"><i class="bi bi-bag-check-fill text-success me-2"></i>Resumen de Compra</h5>
 
                 <div class="table-responsive mb-3">
                     <asp:GridView ID="gvCarrito" runat="server" AutoGenerateColumns="False" CssClass="table table-sm fm-table mb-0"
-                        GridLines="None" OnRowCommand="gvCarrito_RowCommand" EmptyDataText="Agrega productos del catálogo para iniciar la venta.">
+                        GridLines="None" OnRowCommand="gvCarrito_RowCommand" EmptyDataText="Tu carrito está vacío. Agrega productos desde el catálogo.">
                         <Columns>
                             <asp:BoundField DataField="Descripcion" HeaderText="Producto" />
                             <asp:BoundField DataField="Cantidad" HeaderText="Cant." DataFormatString="{0:N2}" />
@@ -129,16 +138,8 @@
                 <hr />
 
                 <div class="d-flex justify-content-between mb-2">
-                    <span class="text-muted">Subtotal 0%:</span>
-                    <strong>$<asp:Label ID="lblSubtotal0" runat="server" Text="0.00" /></strong>
-                </div>
-                <div class="d-flex justify-content-between mb-2">
-                    <span class="text-muted">Subtotal 15%:</span>
-                    <strong>$<asp:Label ID="lblSubtotal15" runat="server" Text="0.00" /></strong>
-                </div>
-                <div class="d-flex justify-content-between mb-2">
-                    <span class="text-muted">IVA (15%):</span>
-                    <strong>$<asp:Label ID="lblIva" runat="server" Text="0.00" /></strong>
+                    <span class="text-muted">Subtotal:</span>
+                    <strong>$<asp:Label ID="lblSubtotal" runat="server" Text="0.00" /></strong>
                 </div>
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <span class="text-muted">Descuento ($):</span>
@@ -153,15 +154,23 @@
                     <span class="fm-total-amount">$<asp:Label ID="lblTotalPagar" runat="server" Text="0.00" /></span>
                 </div>
 
+                <asp:Panel ID="pnlRequiereCuenta" runat="server" Visible="false" CssClass="alert alert-light border mb-3 small">
+                    <div class="fw-semibold mb-2"><i class="bi bi-person-lock text-success me-1"></i>Inicia sesión o crea tu cuenta para emitir tu factura:</div>
+                    <div class="d-flex gap-2">
+                        <a href="~/Seguridad/Login.aspx?returnUrl=~/Facturacion/Facturacion.aspx" runat="server" class="btn btn-sm btn-fm-primary flex-fill">Iniciar sesión</a>
+                        <a href="~/Seguridad/Registro.aspx?returnUrl=~/Facturacion/Facturacion.aspx" runat="server" class="btn btn-sm btn-fm-outline flex-fill">Crear cuenta</a>
+                    </div>
+                </asp:Panel>
+
                 <div class="d-grid gap-2">
-                    <asp:Button ID="btnGuardarFactura" runat="server" Text="Emitir y Guardar Factura" CssClass="btn btn-fm-amber btn-lg" OnClick="btnGuardarFactura_Click" />
+                    <asp:Button ID="btnGuardarFactura" runat="server" Text="Confirmar y Emitir Factura" CssClass="btn btn-fm-amber btn-lg" OnClick="btnGuardarFactura_Click" />
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Últimas facturas emitidas -->
-    <div class="fm-card mt-4">
+    <!-- Ultimas facturas emitidas (solo visible para Administrador) -->
+    <asp:Panel ID="pnlFacturasRecientes" runat="server" Visible="false" CssClass="fm-card mt-4">
         <div class="fm-card-header">
             <i class="bi bi-clock-history text-success me-2"></i>Últimas Facturas Registradas
         </div>
@@ -174,12 +183,10 @@
                     <asp:TemplateField HeaderText="Cliente">
                         <ItemTemplate><%# Eval("Cliente.NombreCliente") %></ItemTemplate>
                     </asp:TemplateField>
-                    <asp:BoundField DataField="Subtotal0" HeaderText="Sub. 0%" DataFormatString="${0:N2}" />
-                    <asp:BoundField DataField="Subtotal15" HeaderText="Sub. 15%" DataFormatString="${0:N2}" />
-                    <asp:BoundField DataField="TotalIva" HeaderText="IVA" DataFormatString="${0:N2}" />
+                    <asp:BoundField DataField="Descuento" HeaderText="Descuento" DataFormatString="${0:N2}" />
                     <asp:BoundField DataField="TotalPagar" HeaderText="Total" DataFormatString="${0:N2}" />
                 </Columns>
             </asp:GridView>
         </div>
-    </div>
+    </asp:Panel>
 </asp:Content>

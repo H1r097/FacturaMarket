@@ -14,8 +14,7 @@ namespace ProyectoFacturaMarket_Web.Seguridad
         {
             if (!IsPostBack && SesionWeb.EstaAutenticado)
             {
-                Response.Redirect("~/Facturacion/Facturacion.aspx", false);
-                Context.ApplicationInstance.CompleteRequest();
+                RedirigirDespuesDeLogin();
             }
         }
 
@@ -34,8 +33,7 @@ namespace ProyectoFacturaMarket_Web.Seguridad
                 }
 
                 SesionWeb.UsuarioActual = usuario;
-                Response.Redirect("~/Facturacion/Facturacion.aspx", false);
-                Context.ApplicationInstance.CompleteRequest();
+                RedirigirDespuesDeLogin();
             }
             catch (ControladorExcepciones ex)
             {
@@ -45,6 +43,20 @@ namespace ProyectoFacturaMarket_Web.Seguridad
             {
                 MostrarError("No fue posible iniciar sesión: " + ex.Message);
             }
+        }
+
+        private void RedirigirDespuesDeLogin()
+        {
+            string returnUrl = Request.QueryString["returnUrl"];
+            if (!string.IsNullOrWhiteSpace(returnUrl) && returnUrl.StartsWith("~/"))
+            {
+                Response.Redirect(returnUrl, false);
+            }
+            else
+            {
+                Response.Redirect("~/Default.aspx", false);
+            }
+            Context.ApplicationInstance.CompleteRequest();
         }
 
         private void MostrarError(string mensaje)

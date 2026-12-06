@@ -3,7 +3,7 @@
 <asp:Content ID="ContentMain" ContentPlaceHolderID="MainContent" runat="server">
     <div class="mb-3">
         <h2 class="fw-bold mb-0"><i class="bi bi-bag-check-fill text-success me-2"></i>Catálogo de Productos</h2>
-        <small class="text-muted">Administra precios, tarifa IVA (0% / 15%) y umbrales de stock.</small>
+        <small class="text-muted">Administra precios, categorías y niveles de stock de tu minimarket.</small>
     </div>
 
     <asp:Panel ID="pnlMensaje" runat="server" Visible="false" CssClass="alert mb-3">
@@ -37,7 +37,7 @@
                     </div>
                 </div>
 
-                <div class="row g-2 mb-3">
+                <div class="row g-2 mb-4">
                     <div class="col-6">
                         <label class="form-label fw-semibold">Stock Actual</label>
                         <asp:TextBox ID="txtStockActual" runat="server" CssClass="form-control" placeholder="0" />
@@ -46,11 +46,6 @@
                         <label class="form-label fw-semibold">Stock Mínimo</label>
                         <asp:TextBox ID="txtStockMinimo" runat="server" CssClass="form-control" placeholder="0" />
                     </div>
-                </div>
-
-                <div class="form-check form-switch mb-4">
-                    <asp:CheckBox ID="chkAplicaIva" runat="server" CssClass="form-check-input" />
-                    <label class="form-check-label fw-semibold" for="chkAplicaIva">Grava IVA (15%)</label>
                 </div>
 
                 <div class="d-grid gap-2">
@@ -73,6 +68,12 @@
                     <asp:GridView ID="gvProductos" runat="server" AutoGenerateColumns="False" CssClass="table table-hover fm-table mb-0"
                         GridLines="None" OnRowCommand="gvProductos_RowCommand" EmptyDataText="No hay productos registrados.">
                         <Columns>
+                            <asp:TemplateField HeaderText="">
+                                <ItemTemplate>
+                                    <img src='<%# ResolveUrl(ObtenerImagen(Eval("NombreProducto").ToString(), Eval("NombreCategoria").ToString())) %>'
+                                         alt='<%# Eval("NombreProducto") %>' class="fm-thumb-sm" />
+                                </ItemTemplate>
+                            </asp:TemplateField>
                             <asp:BoundField DataField="NombreProducto" HeaderText="Producto" />
                             <asp:BoundField DataField="NombreCategoria" HeaderText="Categoría" />
                             <asp:TemplateField HeaderText="Precio">
@@ -82,7 +83,6 @@
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:BoundField DataField="StockActual" HeaderText="Stock" DataFormatString="{0:N2}" />
-                            <asp:BoundField DataField="TarifaIva" HeaderText="IVA" />
                             <asp:TemplateField HeaderText="Acciones">
                                 <ItemTemplate>
                                     <asp:Button ID="btnEditar" runat="server" Text="Editar" CommandName="EditarProducto"

@@ -57,6 +57,13 @@
     <Reference Include="System.Xml.Linq" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Content\img\productos\aceite.jpg" />
+    <Content Include="Content\img\productos\agua.jpg" />
+    <Content Include="Content\img\productos\arroz.jpg" />
+    <Content Include="Content\img\productos\coca-cola.jpg" />
+    <Content Include="Content\img\productos\default-producto.jpg" />
+    <Content Include="Content\img\productos\desinfectante.jpg" />
+    <Content Include="Content\img\productos\detergente.jpg" />
     <Content Include="Content\site.css" />
     <Content Include="Default.aspx" />
     <Content Include="Facturacion\Facturacion.aspx" />
@@ -65,6 +72,7 @@
     <Content Include="Inventario\Inventario.aspx" />
     <Content Include="Inventario\Productos.aspx" />
     <Content Include="Seguridad\Login.aspx" />
+    <Content Include="Seguridad\Registro.aspx" />
     <Content Include="Site.Master" />
     <Content Include="Web.config" />
   </ItemGroup>
@@ -86,6 +94,7 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="Inventario\CatalogoImagenes.cs" />
     <Compile Include="Inventario\Categorias.aspx.cs">
       <DependentUpon>Categorias.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -114,6 +123,13 @@
     </Compile>
     <Compile Include="Seguridad\Login.aspx.designer.cs">
       <DependentUpon>Login.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Seguridad\Registro.aspx.cs">
+      <DependentUpon>Registro.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Seguridad\Registro.aspx.designer.cs">
+      <DependentUpon>Registro.aspx</DependentUpon>
     </Compile>
     <Compile Include="Seguridad\SesionWeb.cs" />
     <Compile Include="Site.Master.cs">

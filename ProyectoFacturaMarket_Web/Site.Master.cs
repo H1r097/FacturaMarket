@@ -10,23 +10,31 @@ namespace ProyectoFacturaMarket_Web
 {
     public partial class SiteMaster : MasterPage
     {
-        protected void Page_Init(object sender, EventArgs e)
-        {
-            if (!SesionWeb.EstaAutenticado)
-            {
-                Response.Redirect("~/Seguridad/Login.aspx", false);
-                Context.ApplicationInstance.CompleteRequest();
-            }
-        }
-
         protected void Page_Load(object sender, EventArgs e)
         {
             Usuario usuario = SesionWeb.UsuarioActual;
-            if (usuario == null)
-                return;
+            bool autenticado = usuario != null;
+            bool esAdmin = SesionWeb.EsAdmin;
 
-            lblUsuarioTop.Text = $"{usuario.NombreUsuario} ({usuario.Rol})";
-            liCategorias.Visible = SesionWeb.EsAdmin;
+            phVisitante.Visible = !autenticado;
+            phAutenticado.Visible = autenticado;
+
+            if (autenticado)
+            {
+                lblUsuarioTop.Text = usuario.NombreUsuario + " (" + usuario.Rol + ")";
+                lblMiCuenta.Text = usuario.NombreUsuario;
+                lblRolCuenta.Text = "Rol: " + usuario.Rol;
+            }
+            else
+            {
+                lblUsuarioTop.Text = "Bienvenido a FacturaMarket";
+                lblMiCuenta.Text = "Mi cuenta";
+            }
+
+            // Opciones administrativas visibles unicamente para Administrador
+            liInventario.Visible = esAdmin;
+            liProductos.Visible = esAdmin;
+            liCategorias.Visible = esAdmin;
 
             ActualizarContadorCarrito();
             MarcarNavegacionActiva();
@@ -41,7 +49,9 @@ namespace ProyectoFacturaMarket_Web
         private void MarcarNavegacionActiva()
         {
             string ruta = Request.AppRelativeCurrentExecutionFilePath ?? string.Empty;
-            if (ruta.IndexOf("Facturacion.aspx", StringComparison.OrdinalIgnoreCase) >= 0)
+            if (ruta.IndexOf("Default.aspx", StringComparison.OrdinalIgnoreCase) >= 0)
+                hlCatalogo.CssClass += " active";
+            else if (ruta.IndexOf("Facturacion.aspx", StringComparison.OrdinalIgnoreCase) >= 0)
                 hlFacturacion.CssClass += " active";
             else if (ruta.IndexOf("Inventario.aspx", StringComparison.OrdinalIgnoreCase) >= 0)
                 hlInventario.CssClass += " active";
@@ -54,14 +64,14 @@ namespace ProyectoFacturaMarket_Web
         protected void btnBuscarGlobal_Click(object sender, EventArgs e)
         {
             string termino = (txtBusquedaRapida.Text ?? string.Empty).Trim();
-            Response.Redirect("~/Facturacion/Facturacion.aspx?q=" + HttpUtility.UrlEncode(termino), false);
+            Response.Redirect("~/Default.aspx?q=" + HttpUtility.UrlEncode(termino), false);
             Context.ApplicationInstance.CompleteRequest();
         }
 
         protected void lnkCerrarSesion_Click(object sender, EventArgs e)
         {
             SesionWeb.CerrarSesion();
-            Response.Redirect("~/Seguridad/Login.aspx", false);
+            Response.Redirect("~/Default.aspx", false);
             Context.ApplicationInstance.CompleteRequest();
         }
     }

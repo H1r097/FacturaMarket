@@ -57,6 +57,12 @@
             <asp:GridView ID="gvInventario" runat="server" AutoGenerateColumns="False" CssClass="table table-hover fm-table mb-0"
                 GridLines="None" OnRowDataBound="gvInventario_RowDataBound" EmptyDataText="No existen productos para los filtros seleccionados.">
                 <Columns>
+                    <asp:TemplateField HeaderText="">
+                        <ItemTemplate>
+                            <img src='<%# ResolveUrl(ObtenerImagen(Eval("NombreProducto").ToString(), Eval("NombreCategoria").ToString())) %>'
+                                 alt='<%# Eval("NombreProducto") %>' class="fm-thumb-sm" />
+                        </ItemTemplate>
+                    </asp:TemplateField>
                     <asp:BoundField DataField="NombreProducto" HeaderText="Producto" />
                     <asp:BoundField DataField="NombreCategoria" HeaderText="Categoría" />
                     <asp:TemplateField HeaderText="Precio Venta">
@@ -64,7 +70,6 @@
                     </asp:TemplateField>
                     <asp:BoundField DataField="StockActual" HeaderText="Stock Actual" DataFormatString="{0:N3}" />
                     <asp:BoundField DataField="StockMinimo" HeaderText="Stock Mínimo" DataFormatString="{0:N3}" />
-                    <asp:BoundField DataField="TarifaIva" HeaderText="IVA" />
                     <asp:TemplateField HeaderText="Estado">
                         <ItemTemplate>
                             <span class='badge <%# ObtenerClaseBadge(Eval("EstadoStock").ToString()) %>'>

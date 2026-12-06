@@ -15,10 +15,10 @@
         <!-- Barra superior informativa -->
         <div class="fm-topbar">
             <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <span><i class="bi bi-shop me-1"></i>FacturaMarket — Sistema de Facturación e Inventario (IVA 15% / Tarifa 0%)</span>
+                <span><i class="bi bi-shop me-1"></i>FacturaMarket | Tu minimarket en línea con productos frescos todos los días</span>
                 <span>
                     <i class="bi bi-person-circle me-1"></i>
-                    <asp:Label ID="lblUsuarioTop" runat="server" />
+                    <asp:Label ID="lblUsuarioTop" runat="server" Text="Visitante" />
                 </span>
             </div>
         </div>
@@ -28,49 +28,84 @@
             <div class="container py-3">
                 <div class="row align-items-center g-3">
                     <div class="col-12 col-lg-3">
-                        <a href="~/Facturacion/Facturacion.aspx" runat="server" class="fm-brand">
+                        <a href="~/Default.aspx" runat="server" class="fm-brand">
                             <span class="fm-brand-icon"><i class="bi bi-basket2-fill"></i></span>
                             <span>Factura<span class="fm-brand-tag">Market</span></span>
                         </a>
                     </div>
                     <div class="col-12 col-lg-5">
                         <div class="input-group fm-search-group mx-lg-auto">
-                            <asp:TextBox ID="txtBusquedaRapida" runat="server" CssClass="form-control" placeholder="Buscar producto en catálogo o POS..." />
+                            <asp:TextBox ID="txtBusquedaRapida" runat="server" CssClass="form-control" placeholder="¿Qué producto buscas hoy?" />
                             <asp:Button ID="btnBuscarGlobal" runat="server" Text="Buscar" CssClass="btn btn-fm-search" OnClick="btnBuscarGlobal_Click" CausesValidation="false" />
                         </div>
                     </div>
                     <div class="col-12 col-lg-4 d-flex justify-content-lg-end align-items-center gap-2 flex-wrap">
+                        <!-- Menu Mi cuenta (visitante vs autenticado) -->
+                        <div class="dropdown">
+                            <button class="btn btn-fm-outline btn-sm px-3 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-fill me-1"></i>
+                                <asp:Label ID="lblMiCuenta" runat="server" Text="Mi cuenta" />
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                <asp:PlaceHolder ID="phVisitante" runat="server">
+                                    <li>
+                                        <a class="dropdown-item" href="~/Seguridad/Login.aspx" runat="server">
+                                            <i class="bi bi-box-arrow-in-right me-2 text-success"></i>Iniciar sesión
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="~/Seguridad/Registro.aspx" runat="server">
+                                            <i class="bi bi-person-plus-fill me-2 text-warning"></i>Crear cuenta de cliente
+                                        </a>
+                                    </li>
+                                </asp:PlaceHolder>
+                                <asp:PlaceHolder ID="phAutenticado" runat="server" Visible="false">
+                                    <li class="dropdown-header">
+                                        <asp:Label ID="lblRolCuenta" runat="server" />
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <asp:LinkButton ID="lnkCerrarSesion" runat="server" CssClass="dropdown-item text-danger" OnClick="lnkCerrarSesion_Click" CausesValidation="false">
+                                            <i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión
+                                        </asp:LinkButton>
+                                    </li>
+                                </asp:PlaceHolder>
+                            </ul>
+                        </div>
+
                         <a href="~/Facturacion/Facturacion.aspx" runat="server" class="btn btn-fm-amber btn-sm px-3">
-                            <i class="bi bi-cart-check-fill me-1"></i>Punto de Venta
+                            <i class="bi bi-cart-check-fill me-1"></i>Mi carrito
                             <span class="badge bg-dark text-white ms-1"><asp:Label ID="lblItemsCarrito" runat="server" Text="0" /></span>
                         </a>
-                        <asp:LinkButton ID="lnkCerrarSesion" runat="server" CssClass="btn btn-outline-danger btn-sm px-3" OnClick="lnkCerrarSesion_Click" CausesValidation="false">
-                            <i class="bi bi-box-arrow-right me-1"></i>Salir
-                        </asp:LinkButton>
                     </div>
                 </div>
             </div>
 
-            <!-- Menú horizontal de módulos -->
+            <!-- Menu horizontal de modulos -->
             <nav class="fm-subnav">
                 <div class="container">
                     <ul class="nav py-1 gap-1 flex-wrap">
                         <li class="nav-item">
+                            <asp:HyperLink ID="hlCatalogo" runat="server" NavigateUrl="~/Default.aspx" CssClass="nav-link">
+                                <i class="bi bi-shop-window me-1"></i>Catálogo
+                            </asp:HyperLink>
+                        </li>
+                        <li class="nav-item">
                             <asp:HyperLink ID="hlFacturacion" runat="server" NavigateUrl="~/Facturacion/Facturacion.aspx" CssClass="nav-link">
-                                <i class="bi bi-receipt-cutoff me-1"></i>Facturación (POS)
+                                <i class="bi bi-cart4 me-1"></i>Mi Carrito y Compra
                             </asp:HyperLink>
                         </li>
-                        <li class="nav-item">
+                        <li class="nav-item" id="liInventario" runat="server" visible="false">
                             <asp:HyperLink ID="hlInventario" runat="server" NavigateUrl="~/Inventario/Inventario.aspx" CssClass="nav-link">
-                                <i class="bi bi-boxes me-1"></i>Inventario y Alertas
+                                <i class="bi bi-boxes me-1"></i>Inventario
                             </asp:HyperLink>
                         </li>
-                        <li class="nav-item">
+                        <li class="nav-item" id="liProductos" runat="server" visible="false">
                             <asp:HyperLink ID="hlProductos" runat="server" NavigateUrl="~/Inventario/Productos.aspx" CssClass="nav-link">
                                 <i class="bi bi-bag-check me-1"></i>Productos
                             </asp:HyperLink>
                         </li>
-                        <li class="nav-item" id="liCategorias" runat="server">
+                        <li class="nav-item" id="liCategorias" runat="server" visible="false">
                             <asp:HyperLink ID="hlCategorias" runat="server" NavigateUrl="~/Inventario/Categorias.aspx" CssClass="nav-link">
                                 <i class="bi bi-tags me-1"></i>Categorías
                             </asp:HyperLink>
@@ -85,11 +120,11 @@
             <asp:ContentPlaceHolder ID="MainContent" runat="server" />
         </main>
 
-        <!-- Pie de página -->
+        <!-- Pie de pagina -->
         <footer class="fm-footer py-3">
-            <div class="container d-flex flex-wrap justify-content-between align-items-center">
-                <span>&copy; <%: DateTime.Now.Year %> FacturaMarket — Arquitectura Multicapa (.NET Framework 4.7.2 + LINQ to SQL)</span>
-                <span class="text-muted">Módulos: Seguridad · Facturación · Inventario</span>
+            <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span>&copy; <%: DateTime.Now.Year %> FacturaMarket | Minimarket en línea</span>
+                <span class="text-muted">Catálogo · Compras · Atención al Cliente</span>
             </div>
         </footer>
     </form>

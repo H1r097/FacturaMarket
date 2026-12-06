@@ -14,15 +14,22 @@ namespace ProyectoFacturaMarket_Web.Inventario
     {
         private readonly CategoriaLN categoriaLN = new CategoriaLN();
 
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!SesionWeb.EsAdmin)
+            {
+                Response.Redirect("~/Default.aspx", false);
+                Context.ApplicationInstance.CompleteRequest();
+            }
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!SesionWeb.EsAdmin)
+                return;
+
             if (!IsPostBack)
             {
-                bool esAdmin = SesionWeb.EsAdmin;
-                btnGuardar.Enabled = esAdmin;
-                if (!esAdmin)
-                    MostrarMensaje("Solo el rol Administrador puede crear, modificar o desactivar categorías.", false);
-
                 CargarCategorias();
             }
         }
@@ -132,3 +139,4 @@ namespace ProyectoFacturaMarket_Web.Inventario
         }
     }
 }
+

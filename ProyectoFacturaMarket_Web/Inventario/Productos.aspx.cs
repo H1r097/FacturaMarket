@@ -14,15 +14,22 @@ namespace ProyectoFacturaMarket_Web.Inventario
         private readonly CategoriaLN categoriaLN = new CategoriaLN();
         private readonly ProductoLN productoLN = new ProductoLN();
 
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!SesionWeb.EsAdmin)
+            {
+                Response.Redirect("~/Default.aspx", false);
+                Context.ApplicationInstance.CompleteRequest();
+            }
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!SesionWeb.EsAdmin)
+                return;
+
             if (!IsPostBack)
             {
-                bool esAdmin = SesionWeb.EsAdmin;
-                btnGuardar.Enabled = esAdmin;
-                if (!esAdmin)
-                    MostrarMensaje("Solo el rol Administrador puede modificar el catálogo de productos.", false);
-
                 CargarCategorias();
                 CargarProductos();
             }
@@ -92,6 +99,8 @@ namespace ProyectoFacturaMarket_Web.Inventario
             try
             {
                 int id = Convert.ToInt32(hfIdProducto.Value);
+                Producto existente = id > 0 ? productoLN.ObtenerPorId(id) : null;
+
                 Producto prod = new Producto
                 {
                     IDProducto = id,
@@ -101,7 +110,7 @@ namespace ProyectoFacturaMarket_Web.Inventario
                     PrecioVenta = precioVenta,
                     StockActual = stockActual,
                     StockMinimo = stockMinimo,
-                    AplicaIva = chkAplicaIva.Checked,
+                    AplicaIva = existente != null && existente.AplicaIva,
                     Estado = true
                 };
 
@@ -138,6 +147,9 @@ namespace ProyectoFacturaMarket_Web.Inventario
 
         protected void gvProductos_RowCommand(object sender, GridViewCommandEventArgs e)
         {
+            if (!SesionWeb.EsAdmin)
+                return;
+
             int id = Convert.ToInt32(e.CommandArgument);
 
             if (e.CommandName == "EditarProducto")
@@ -153,10 +165,9 @@ namespace ProyectoFacturaMarket_Web.Inventario
                     txtPrecioVenta.Text = prod.PrecioVenta.ToString("N2", CultureInfo.CurrentCulture);
                     txtStockActual.Text = prod.StockActual.ToString(CultureInfo.CurrentCulture);
                     txtStockMinimo.Text = prod.StockMinimo.ToString(CultureInfo.CurrentCulture);
-                    chkAplicaIva.Checked = prod.AplicaIva;
                 }
             }
-            else if (e.CommandName == "DesactivarProducto" && SesionWeb.EsAdmin)
+            else if (e.CommandName == "DesactivarProducto")
             {
                 try
                 {
@@ -172,6 +183,11 @@ namespace ProyectoFacturaMarket_Web.Inventario
             }
         }
 
+        protected string ObtenerImagen(string nombreProducto, string nombreCategoria)
+        {
+            return CatalogoImagenes.ObtenerRuta(nombreProducto, nombreCategoria);
+        }
+
         private void LimpiarFormulario()
         {
             hfIdProducto.Value = "0";
@@ -180,7 +196,6 @@ namespace ProyectoFacturaMarket_Web.Inventario
             txtPrecioVenta.Text = string.Empty;
             txtStockActual.Text = string.Empty;
             txtStockMinimo.Text = string.Empty;
-            chkAplicaIva.Checked = false;
         }
 
         private void MostrarMensaje(string mensaje, bool esExito)

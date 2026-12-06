@@ -35,6 +35,11 @@ namespace ProyectoFacturaMarket_Web.Seguridad
             !string.IsNullOrWhiteSpace(UsuarioActual.Rol) &&
             UsuarioActual.Rol.Equals("Administrador", StringComparison.OrdinalIgnoreCase);
 
+        public static bool EsCliente =>
+            UsuarioActual != null &&
+            !string.IsNullOrWhiteSpace(UsuarioActual.Rol) &&
+            UsuarioActual.Rol.Equals("Cliente", StringComparison.OrdinalIgnoreCase);
+
         public static void CerrarSesion()
         {
             HttpContext ctx = HttpContext.Current;

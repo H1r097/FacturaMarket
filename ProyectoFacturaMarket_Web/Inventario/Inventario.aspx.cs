@@ -2,6 +2,7 @@ using Controlador;
 using Controlador.Inventario;
 using Entidades.ClasesPersonalizadas;
 using Entidades.Inventario;
+using ProyectoFacturaMarket_Web.Seguridad;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,8 +16,20 @@ namespace ProyectoFacturaMarket_Web.Inventario
         private readonly CategoriaLN categoriaLN = new CategoriaLN();
         private readonly ProductoLN productoLN = new ProductoLN();
 
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!SesionWeb.EsAdmin)
+            {
+                Response.Redirect("~/Default.aspx", false);
+                Context.ApplicationInstance.CompleteRequest();
+            }
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!SesionWeb.EsAdmin)
+                return;
+
             if (!IsPostBack)
             {
                 CargarCategorias();
@@ -92,6 +105,11 @@ namespace ProyectoFacturaMarket_Web.Inventario
                 e.Row.CssClass = "fm-row-bajo";
         }
 
+        protected string ObtenerImagen(string nombreProducto, string nombreCategoria)
+        {
+            return CatalogoImagenes.ObtenerRuta(nombreProducto, nombreCategoria);
+        }
+
         protected string ObtenerClaseBadge(string estado)
         {
             if (estado == "AGOTADO") return "badge-stock-agotado";
@@ -100,3 +118,4 @@ namespace ProyectoFacturaMarket_Web.Inventario
         }
     }
 }
+
