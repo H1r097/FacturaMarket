@@ -3,4 +3,5 @@
   <Project Path="Datos/Datos.csproj" Id="7d2a5e81-9c43-4f12-a8b6-5e4d3c2b1a02" />
   <Project Path="Entidades/Entidades.csproj" Id="4a9e3c12-7b54-4e81-9f6a-2d3c8e1b5a01" />
   <Project Path="ProyectoFacturaMarket/ProyectoFacturaMarket.csproj" Id="81fb1529-c2f8-414f-8d44-72c01ddc4d48" />
+  <Project Path="ProyectoFacturaMarket_Web/ProyectoFacturaMarket_Web.csproj" Id="b3f8a219-6d4e-4c10-9e2f-8a7b6c5d4e05" />
 </Solution>

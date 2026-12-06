@@ -1,4 +1,4 @@
-name: CI - Compilación
+name: CI - Compilación Multicapa
 
 "on":
   push:
@@ -15,18 +15,15 @@ permissions:
 
 jobs:
   build:
-    name: Build Windows Forms (.NET Framework 4.7.2)
+    name: Build Solución 5 Capas (.NET Framework 4.7.2)
     runs-on: windows-latest
 
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
 
-      - name: Restaurar dependencias NuGet
-        run: nuget restore .\ProyectoFacturaMarket\packages.config -PackagesDirectory .\packages -NonInteractive
-
       - name: Configurar MSBuild
         uses: microsoft/setup-msbuild@v2
 
-      - name: Compilar solución en Release
-        run: msbuild .\ProyectoFacturaMarket.slnx -m -p:Configuration=Release -p:Platform="Any CPU"
+      - name: Compilar solución completa (Entidades, Datos, Controlador, Escritorio y Web)
+        run: msbuild .\ProyectoFacturaMarket.slnx -t:Rebuild -m:1 -nr:false -p:Configuration=Release -p:Platform="Any CPU" -v:minimal
