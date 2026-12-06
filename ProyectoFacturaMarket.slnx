@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="Controlador/Controlador.csproj" Id="9c4b1e72-5a83-4d21-b7f4-6e3d2c1a0b03" />
   <Project Path="Datos/Datos.csproj" Id="7d2a5e81-9c43-4f12-a8b6-5e4d3c2b1a02" />
   <Project Path="Entidades/Entidades.csproj" Id="4a9e3c12-7b54-4e81-9f6a-2d3c8e1b5a01" />
   <Project Path="ProyectoFacturaMarket/ProyectoFacturaMarket.csproj" Id="81fb1529-c2f8-414f-8d44-72c01ddc4d48" />
