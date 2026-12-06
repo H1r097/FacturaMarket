@@ -27,6 +27,8 @@ namespace ProyectoFacturaMarket_Web.Seguridad
             if (!SesionWeb.EstaAutenticado)
                 return;
 
+            hlMisPedidos.Visible = SesionWeb.EsCliente;
+
             if (!IsPostBack)
             {
                 CargarDatosPerfil();

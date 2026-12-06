@@ -138,7 +138,10 @@
                 </div>
 
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="text-muted">Descuento ($):</span>
+                    <div>
+                        <span class="text-muted">Descuento ($):</span>
+                        <asp:Label ID="lblCandadoDescuento" runat="server" CssClass="d-block small text-muted" Text="Solo Administrador" Visible="false" />
+                    </div>
                     <div class="input-group input-group-sm" style="width:140px;">
                         <asp:TextBox ID="txtDescuento" runat="server" CssClass="form-control text-end" Text="0.00" />
                         <asp:Button ID="btnAplicarDescuento" runat="server" Text="OK" CssClass="btn btn-outline-secondary" OnClick="btnAplicarDescuento_Click" />

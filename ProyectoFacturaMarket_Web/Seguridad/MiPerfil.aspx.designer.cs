@@ -2,6 +2,7 @@ namespace ProyectoFacturaMarket_Web.Seguridad
 {
     public partial class MiPerfil
     {
+        protected global::System.Web.UI.WebControls.HyperLink hlMisPedidos;
         protected global::System.Web.UI.WebControls.Panel pnlMensaje;
         protected global::System.Web.UI.WebControls.Label lblMensaje;
         protected global::System.Web.UI.WebControls.TextBox txtIdentificacion;

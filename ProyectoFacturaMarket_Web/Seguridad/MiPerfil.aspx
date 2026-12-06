@@ -6,9 +6,14 @@
             <h2 class="fw-bold mb-0"><i class="bi bi-person-circle text-success me-2"></i>Mi Perfil / Mis Datos</h2>
             <small class="text-muted">Actualiza tu información de facturación y mantén segura tu contraseña.</small>
         </div>
-        <a href="~/Default.aspx" runat="server" class="btn btn-fm-outline btn-sm">
-            <i class="bi bi-arrow-left me-1"></i>Volver al catálogo
-        </a>
+        <div class="d-flex gap-2">
+            <asp:HyperLink ID="hlMisPedidos" runat="server" NavigateUrl="~/Facturacion/MisPedidos.aspx" CssClass="btn btn-fm-amber btn-sm" Visible="false">
+                <i class="bi bi-receipt-cutoff me-1"></i>Mis Pedidos
+            </asp:HyperLink>
+            <a href="~/Default.aspx" runat="server" class="btn btn-fm-outline btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Volver al catálogo
+            </a>
+        </div>
     </div>
 
     <asp:Panel ID="pnlMensaje" runat="server" Visible="false" CssClass="alert mb-4">
@@ -88,3 +93,4 @@
         </div>
     </div>
 </asp:Content>
+

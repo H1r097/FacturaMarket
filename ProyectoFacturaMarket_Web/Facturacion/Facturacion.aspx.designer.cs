@@ -18,6 +18,7 @@ namespace ProyectoFacturaMarket_Web.Facturacion
         protected global::System.Web.UI.WebControls.Label lblCantidadLineas;
         protected global::System.Web.UI.WebControls.GridView gvCarrito;
         protected global::System.Web.UI.WebControls.Label lblSubtotal;
+        protected global::System.Web.UI.WebControls.Label lblCandadoDescuento;
         protected global::System.Web.UI.WebControls.TextBox txtDescuento;
         protected global::System.Web.UI.WebControls.Button btnAplicarDescuento;
         protected global::System.Web.UI.WebControls.Label lblTotalPagar;

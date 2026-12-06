@@ -68,6 +68,7 @@
     <Content Include="Default.aspx" />
     <Content Include="Facturacion\DescargarComprobante.aspx" />
     <Content Include="Facturacion\Facturacion.aspx" />
+    <Content Include="Facturacion\MisPedidos.aspx" />
     <Content Include="Global.asax" />
     <Content Include="Inventario\Categorias.aspx" />
     <Content Include="Inventario\Inventario.aspx" />
@@ -101,6 +102,13 @@
       <DependentUpon>Facturacion.aspx</DependentUpon>
     </Compile>
     <Compile Include="Facturacion\GeneradorComprobantePdf.cs" />
+    <Compile Include="Facturacion\MisPedidos.aspx.cs">
+      <DependentUpon>MisPedidos.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Facturacion\MisPedidos.aspx.designer.cs">
+      <DependentUpon>MisPedidos.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
