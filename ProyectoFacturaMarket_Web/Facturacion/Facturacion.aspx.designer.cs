@@ -21,8 +21,8 @@ namespace ProyectoFacturaMarket_Web.Facturacion
         protected global::System.Web.UI.WebControls.Panel pnlCheckDescuentoFrecuente;
         protected global::System.Web.UI.WebControls.CheckBox chkAplicarDescuentoFrecuente;
         protected global::System.Web.UI.WebControls.Label lblSubtotal;
-        protected global::System.Web.UI.WebControls.TextBox txtDescuento;
-        protected global::System.Web.UI.WebControls.Button btnAplicarDescuento;
+        protected global::System.Web.UI.WebControls.Label lblIva;
+        protected global::System.Web.UI.WebControls.Label lblDescuento;
         protected global::System.Web.UI.WebControls.Label lblTotalPagar;
         protected global::System.Web.UI.WebControls.Panel pnlRequiereCuenta;
         protected global::System.Web.UI.WebControls.Button btnGuardarFactura;

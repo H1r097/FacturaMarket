@@ -103,22 +103,25 @@ namespace ProyectoFacturaMarket_Web.Facturacion
                 contador++;
             }
 
-            // Bloque de totales (sin menciones a IVA / Tarifa 0%)
-            float yTotales = Math.Max(140f, y - 16f);
+            // Bloque de totales (Subtotal, IVA sin porcentaje, Descuento y Total Pagado)
+            float yTotales = Math.Max(160f, y - 16f);
             content.AppendLine("0.118 0.161 0.231 rg");
             AgregarTexto(content, "F1", 10.5f, 355, yTotales, "Subtotal:");
             AgregarTexto(content, "F2", 10.5f, 475, yTotales, "$" + subtotalGeneral.ToString("N2", CultureInfo.InvariantCulture));
 
-            AgregarTexto(content, "F1", 10.5f, 355, yTotales - 18f, "Descuento:");
-            AgregarTexto(content, "F2", 10.5f, 475, yTotales - 18f, "$" + factura.Descuento.ToString("N2", CultureInfo.InvariantCulture));
+            AgregarTexto(content, "F1", 10.5f, 355, yTotales - 18f, "IVA:");
+            AgregarTexto(content, "F2", 10.5f, 475, yTotales - 18f, "$" + factura.TotalIva.ToString("N2", CultureInfo.InvariantCulture));
+
+            AgregarTexto(content, "F1", 10.5f, 355, yTotales - 36f, "Descuento:");
+            AgregarTexto(content, "F2", 10.5f, 475, yTotales - 36f, "$" + factura.Descuento.ToString("N2", CultureInfo.InvariantCulture));
 
             // Barra destacada TOTAL PAGADO
             content.AppendLine("0.059 0.463 0.431 rg");
-            content.AppendLine("345 " + Fmt(yTotales - 54f) + " 208 28 re f");
+            content.AppendLine("345 " + Fmt(yTotales - 72f) + " 208 28 re f");
             content.AppendLine("1 1 1 rg");
-            AgregarTexto(content, "F2", 11.5f, 355, yTotales - 44f, "TOTAL PAGADO:");
+            AgregarTexto(content, "F2", 11.5f, 355, yTotales - 62f, "TOTAL PAGADO:");
             content.AppendLine("0.992 0.902 0.541 rg");
-            AgregarTexto(content, "F2", 12.5f, 475, yTotales - 44f, "$" + factura.TotalPagar.ToString("N2", CultureInfo.InvariantCulture));
+            AgregarTexto(content, "F2", 12.5f, 475, yTotales - 62f, "$" + factura.TotalPagar.ToString("N2", CultureInfo.InvariantCulture));
 
             // Pie de pagina
             content.AppendLine("0.85 0.88 0.91 RG 0.6 w");
