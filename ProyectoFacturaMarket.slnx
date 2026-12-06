@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="Entidades/Entidades.csproj" Id="4a9e3c12-7b54-4e81-9f6a-2d3c8e1b5a01" />
   <Project Path="ProyectoFacturaMarket/ProyectoFacturaMarket.csproj" Id="81fb1529-c2f8-414f-8d44-72c01ddc4d48" />
 </Solution>
