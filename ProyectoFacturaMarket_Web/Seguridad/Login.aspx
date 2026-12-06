@@ -22,13 +22,13 @@
                         </div>
                         <h2 class="fw-bold mb-3">Tu minimarket en línea</h2>
                         <p class="opacity-75 mb-4">
-                            Inicia sesión con tu cuenta de cliente para completar tus pedidos rápidamente, o ingresa como administrador para gestionar el inventario.
+                            Inicia sesión en tu cuenta para disfrutar de compras rápidas, ahorro en productos seleccionados y descarga inmediata de tus comprobantes.
                         </p>
                     </div>
                     <div class="small opacity-75">
-                        <div class="mb-2"><i class="bi bi-check-circle-fill text-warning me-2"></i>Catálogo actualizado en tiempo real</div>
-                        <div class="mb-2"><i class="bi bi-check-circle-fill text-warning me-2"></i>Carrito rápido con validación de stock</div>
-                        <div><i class="bi bi-check-circle-fill text-warning me-2"></i>Acceso personalizado según tu rol</div>
+                        <div class="mb-2"><i class="bi bi-check-circle-fill text-warning me-2"></i>Catálogo actualizado con stock en tiempo real</div>
+                        <div class="mb-2"><i class="bi bi-check-circle-fill text-warning me-2"></i>Ahorro diario en tus productos favoritos</div>
+                        <div><i class="bi bi-check-circle-fill text-warning me-2"></i>Descarga inmediata de tu comprobante de compra en PDF</div>
                     </div>
                 </div>
                 <div class="col-md-7 p-4 p-md-5 bg-white">
@@ -51,7 +51,7 @@
                         <label for="txtUsuario" class="form-label fw-semibold">Usuario</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
-                            <asp:TextBox ID="txtUsuario" runat="server" CssClass="form-control" placeholder="Ej. usuario o admin" />
+                            <asp:TextBox ID="txtUsuario" runat="server" CssClass="form-control" placeholder="Ingresa tu usuario" />
                         </div>
                     </div>
 

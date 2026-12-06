@@ -66,12 +66,14 @@
     <Content Include="Content\img\productos\detergente.jpg" />
     <Content Include="Content\site.css" />
     <Content Include="Default.aspx" />
+    <Content Include="Facturacion\DescargarComprobante.aspx" />
     <Content Include="Facturacion\Facturacion.aspx" />
     <Content Include="Global.asax" />
     <Content Include="Inventario\Categorias.aspx" />
     <Content Include="Inventario\Inventario.aspx" />
     <Content Include="Inventario\Productos.aspx" />
     <Content Include="Seguridad\Login.aspx" />
+    <Content Include="Seguridad\MiPerfil.aspx" />
     <Content Include="Seguridad\Registro.aspx" />
     <Content Include="Site.Master" />
     <Content Include="Web.config" />
@@ -84,6 +86,13 @@
     <Compile Include="Default.aspx.designer.cs">
       <DependentUpon>Default.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Facturacion\DescargarComprobante.aspx.cs">
+      <DependentUpon>DescargarComprobante.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Facturacion\DescargarComprobante.aspx.designer.cs">
+      <DependentUpon>DescargarComprobante.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Facturacion\Facturacion.aspx.cs">
       <DependentUpon>Facturacion.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -91,6 +100,7 @@
     <Compile Include="Facturacion\Facturacion.aspx.designer.cs">
       <DependentUpon>Facturacion.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Facturacion\GeneradorComprobantePdf.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
@@ -123,6 +133,13 @@
     </Compile>
     <Compile Include="Seguridad\Login.aspx.designer.cs">
       <DependentUpon>Login.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Seguridad\MiPerfil.aspx.cs">
+      <DependentUpon>MiPerfil.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Seguridad\MiPerfil.aspx.designer.cs">
+      <DependentUpon>MiPerfil.aspx</DependentUpon>
     </Compile>
     <Compile Include="Seguridad\Registro.aspx.cs">
       <DependentUpon>Registro.aspx</DependentUpon>

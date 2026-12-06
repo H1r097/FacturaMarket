@@ -3,8 +3,8 @@
 <asp:Content ID="ContentMain" ContentPlaceHolderID="MainContent" runat="server">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <div>
-            <h2 class="fw-bold mb-0"><i class="bi bi-cart4 text-success me-2"></i>Mi Carrito y Facturación</h2>
-            <small class="text-muted">Revisa tus productos seleccionados, verifica existencias y completa tu compra.</small>
+            <h2 class="fw-bold mb-0"><i class="bi bi-cart4 text-success me-2"></i>Mi Carrito y Compra</h2>
+            <small class="text-muted">Confirma tus datos, ajusta cantidades y emite tu comprobante en segundos.</small>
         </div>
         <div class="d-flex gap-2">
             <a href="~/Default.aspx" runat="server" class="btn btn-fm-outline btn-sm">
@@ -14,20 +14,48 @@
         </div>
     </div>
 
+    <!-- Mensaje general de alerta o confirmacion -->
     <asp:Panel ID="pnlMensaje" runat="server" Visible="false" CssClass="alert d-flex align-items-center gap-2 mb-3">
         <asp:Label ID="lblMensaje" runat="server" />
     </asp:Panel>
 
-    <div class="row g-4">
-        <!-- Columna izquierda: Datos de Cliente + Catalogo rapido -->
-        <div class="col-lg-7">
+    <!-- Banner destacado con descarga directa del comprobante PDF tras confirmar la compra -->
+    <asp:Panel ID="pnlFacturaEmitida" runat="server" Visible="false" CssClass="fm-card p-3 p-md-4 mb-4 border-success">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge rounded-circle p-3 bg-success text-white">
+                    <i class="bi bi-check-lg fs-5"></i>
+                </span>
+                <div>
+                    <h5 class="fw-bold mb-1 text-success">¡Compra confirmada exitosamente!</h5>
+                    <div class="text-muted small">
+                        Comprobante <strong><asp:Label ID="lblNumeroEmitido" runat="server" /></strong>
+                        &middot; Total pagado: <strong>$<asp:Label ID="lblTotalEmitido" runat="server" /></strong>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <asp:HyperLink ID="hlDescargarPdf" runat="server" NavigateUrl="~/Facturacion/DescargarComprobante.aspx"
+                    CssClass="btn btn-fm-primary px-4">
+                    <i class="bi bi-file-earmark-pdf-fill me-2"></i>Descargar Comprobante (PDF)
+                </asp:HyperLink>
+                <a href="~/Default.aspx" runat="server" class="btn btn-fm-outline">Volver a la tienda</a>
+            </div>
+        </div>
+    </asp:Panel>
+
+    <!-- Diseno limpio en 2 columnas -->
+    <div class="row g-4 align-items-start">
+        <!-- Columna izquierda (mas ancha): Datos del Cliente + Resumen de Compra -->
+        <div class="col-lg-8">
+            <!-- Tarjeta 1: Datos del Cliente -->
             <div class="fm-card mb-4">
-                <div class="fm-card-header d-flex justify-content-between align-items-center">
+                <div class="fm-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <span><i class="bi bi-person-vcard text-success me-2"></i>Datos del Cliente</span>
                     <asp:Button ID="btnConsumidorFinal" runat="server" Text="Consumidor Final" CssClass="btn btn-sm btn-outline-success" OnClick="btnConsumidorFinal_Click" />
                 </div>
-                <div class="p-3">
-                    <div class="row g-2 align-items-end">
+                <div class="p-3 p-md-4">
+                    <div class="row g-3 align-items-end">
                         <div class="col-md-4">
                             <label class="form-label small fw-semibold">Identificación / RUC</label>
                             <div class="input-group input-group-sm">
@@ -50,83 +78,45 @@
                 </div>
             </div>
 
-            <!-- Catalogo rapido -->
+            <!-- Tarjeta 2: Resumen de Compra (productos seleccionados) -->
             <div class="fm-card">
-                <div class="fm-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <span><i class="bi bi-grid-3x3-gap-fill text-success me-2"></i>Agregar más productos</span>
-                    <div class="d-flex gap-2 flex-wrap">
-                        <asp:DropDownList ID="ddlCategoria" runat="server" CssClass="form-select form-select-sm" style="width:170px;" AutoPostBack="true" OnSelectedIndexChanged="FiltrosCatalogo_Changed" />
-                        <div class="input-group input-group-sm" style="width:210px;">
-                            <asp:TextBox ID="txtBuscarProducto" runat="server" CssClass="form-control" placeholder="Filtrar producto..." />
-                            <asp:Button ID="btnFiltrarCatalogo" runat="server" Text="Ir" CssClass="btn btn-fm-primary" OnClick="FiltrosCatalogo_Changed" />
-                        </div>
-                    </div>
+                <div class="fm-card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-bag-check-fill text-success me-2"></i>Resumen de Compra</span>
+                    <span class="small text-muted"><asp:Label ID="lblCantidadLineas" runat="server" Text="0" /> producto(s)</span>
                 </div>
-                <div class="p-3">
-                    <div class="row g-2 align-items-center mb-3">
-                        <div class="col-auto">
-                            <label class="small fw-semibold text-muted mb-0">Cantidad a agregar:</label>
-                        </div>
-                        <div class="col-auto">
-                            <asp:TextBox ID="txtCantidadAgregar" runat="server" CssClass="form-control form-control-sm" Text="1" style="width:85px;" />
-                        </div>
-                    </div>
-
-                    <div class="table-responsive">
-                        <asp:GridView ID="gvCatalogo" runat="server" AutoGenerateColumns="False" CssClass="table table-hover fm-table mb-0"
-                            GridLines="None" OnRowCommand="gvCatalogo_RowCommand" EmptyDataText="No se encontraron productos disponibles.">
-                            <Columns>
-                                <asp:TemplateField HeaderText="">
-                                    <ItemTemplate>
-                                        <img src='<%# ResolveUrl(ObtenerImagen(Eval("NombreProducto").ToString(), Eval("NombreCategoria").ToString())) %>'
-                                             alt='<%# Eval("NombreProducto") %>' class="fm-thumb-sm" />
-                                    </ItemTemplate>
-                                </asp:TemplateField>
-                                <asp:BoundField DataField="NombreProducto" HeaderText="Producto" />
-                                <asp:BoundField DataField="NombreCategoria" HeaderText="Categoría" />
-                                <asp:TemplateField HeaderText="Precio">
-                                    <ItemTemplate>
-                                        <span class="fm-price-tag">$<%# Eval("PrecioVenta", "{0:N2}") %></span>
-                                    </ItemTemplate>
-                                </asp:TemplateField>
-                                <asp:TemplateField HeaderText="Stock">
-                                    <ItemTemplate>
-                                        <span class='badge <%# ObtenerClaseBadgeStock(Eval("EstadoStock").ToString()) %>'>
-                                            <%# Eval("StockActual", "{0:N0}") %>
-                                        </span>
-                                    </ItemTemplate>
-                                </asp:TemplateField>
-                                <asp:TemplateField HeaderText="">
-                                    <ItemTemplate>
-                                        <asp:Button ID="btnAgregar" runat="server" Text="+ Agregar" CommandName="AgregarCarrito"
-                                            CommandArgument='<%# Eval("IDProducto") %>' CssClass="btn btn-sm btn-fm-emerald"
-                                            Enabled='<%# Convert.ToDecimal(Eval("StockActual")) > 0 %>' />
-                                    </ItemTemplate>
-                                </asp:TemplateField>
-                            </Columns>
-                        </asp:GridView>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Columna derecha: Carrito y Checkout -->
-        <div class="col-lg-5">
-            <div class="fm-checkout-box p-3 p-md-4 mb-4">
-                <h5 class="fw-bold mb-3"><i class="bi bi-bag-check-fill text-success me-2"></i>Resumen de Compra</h5>
-
-                <div class="table-responsive mb-3">
-                    <asp:GridView ID="gvCarrito" runat="server" AutoGenerateColumns="False" CssClass="table table-sm fm-table mb-0"
-                        GridLines="None" OnRowCommand="gvCarrito_RowCommand" EmptyDataText="Tu carrito está vacío. Agrega productos desde el catálogo.">
+                <div class="p-3 table-responsive">
+                    <asp:GridView ID="gvCarrito" runat="server" AutoGenerateColumns="False" CssClass="table table-hover fm-table mb-0"
+                        GridLines="None" OnRowCommand="gvCarrito_RowCommand"
+                        EmptyDataText="Tu carrito está vacío. Agrega productos desde el catálogo principal.">
                         <Columns>
+                            <asp:TemplateField HeaderText="">
+                                <ItemTemplate>
+                                    <img src='<%# ResolveUrl(ObtenerImagen(Eval("Descripcion").ToString())) %>'
+                                         alt='<%# Eval("Descripcion") %>' class="fm-thumb-sm" />
+                                </ItemTemplate>
+                            </asp:TemplateField>
                             <asp:BoundField DataField="Descripcion" HeaderText="Producto" />
-                            <asp:BoundField DataField="Cantidad" HeaderText="Cant." DataFormatString="{0:N2}" />
-                            <asp:BoundField DataField="PrecioUnitario" HeaderText="P. Unit" DataFormatString="${0:N2}" />
-                            <asp:BoundField DataField="SubtotalLinea" HeaderText="Subtotal" DataFormatString="${0:N2}" />
+                            <asp:TemplateField HeaderText="Cantidad">
+                                <ItemTemplate>
+                                    <div class="d-inline-flex align-items-center gap-1">
+                                        <asp:LinkButton ID="lnkRestar" runat="server" CommandName="RestarCantidad" CommandArgument='<%# Eval("IDProducto") %>'
+                                            CssClass="btn btn-sm btn-outline-secondary py-0 px-2" ToolTip="Disminuir">-</asp:LinkButton>
+                                        <span class="fw-semibold px-2"><%# Eval("Cantidad", "{0:N2}") %></span>
+                                        <asp:LinkButton ID="lnkSumar" runat="server" CommandName="SumarCantidad" CommandArgument='<%# Eval("IDProducto") %>'
+                                            CssClass="btn btn-sm btn-outline-success py-0 px-2" ToolTip="Aumentar">+</asp:LinkButton>
+                                    </div>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:BoundField DataField="PrecioUnitario" HeaderText="P. Unit." DataFormatString="${0:N2}" />
+                            <asp:TemplateField HeaderText="Subtotal">
+                                <ItemTemplate>
+                                    <span class="fm-price-tag">$<%# Eval("SubtotalLinea", "{0:N2}") %></span>
+                                </ItemTemplate>
+                            </asp:TemplateField>
                             <asp:TemplateField HeaderText="">
                                 <ItemTemplate>
                                     <asp:LinkButton ID="lnkQuitar" runat="server" CommandName="QuitarItem" CommandArgument='<%# Eval("IDProducto") %>'
-                                        CssClass="btn btn-sm btn-outline-danger py-0 px-2" ToolTip="Quitar">
+                                        CssClass="btn btn-sm btn-outline-danger py-0 px-2" ToolTip="Quitar del carrito">
                                         <i class="bi bi-trash"></i>
                                     </asp:LinkButton>
                                 </ItemTemplate>
@@ -134,13 +124,19 @@
                         </Columns>
                     </asp:GridView>
                 </div>
+            </div>
+        </div>
 
-                <hr />
+        <!-- Columna derecha: Tarjeta de pago -->
+        <div class="col-lg-4">
+            <div class="fm-checkout-box p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-credit-card-2-front-fill text-success me-2"></i>Detalle de Pago</h5>
 
                 <div class="d-flex justify-content-between mb-2">
                     <span class="text-muted">Subtotal:</span>
                     <strong>$<asp:Label ID="lblSubtotal" runat="server" Text="0.00" /></strong>
                 </div>
+
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <span class="text-muted">Descuento ($):</span>
                     <div class="input-group input-group-sm" style="width:140px;">
@@ -169,7 +165,7 @@
         </div>
     </div>
 
-    <!-- Ultimas facturas emitidas (solo visible para Administrador) -->
+    <!-- Historial reciente (solo visible para Administrador) -->
     <asp:Panel ID="pnlFacturasRecientes" runat="server" Visible="false" CssClass="fm-card mt-4">
         <div class="fm-card-header">
             <i class="bi bi-clock-history text-success me-2"></i>Últimas Facturas Registradas
@@ -185,6 +181,14 @@
                     </asp:TemplateField>
                     <asp:BoundField DataField="Descuento" HeaderText="Descuento" DataFormatString="${0:N2}" />
                     <asp:BoundField DataField="TotalPagar" HeaderText="Total" DataFormatString="${0:N2}" />
+                    <asp:TemplateField HeaderText="Comprobante">
+                        <ItemTemplate>
+                            <a href='<%# ResolveUrl("~/Facturacion/DescargarComprobante.aspx?id=" + Eval("IDFactura")) %>'
+                               class="btn btn-sm btn-outline-success">
+                                <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+                            </a>
+                        </ItemTemplate>
+                    </asp:TemplateField>
                 </Columns>
             </asp:GridView>
         </div>

@@ -63,6 +63,11 @@
                                     <li class="dropdown-header">
                                         <asp:Label ID="lblRolCuenta" runat="server" />
                                     </li>
+                                    <li>
+                                        <a class="dropdown-item" href="~/Seguridad/MiPerfil.aspx" runat="server">
+                                            <i class="bi bi-person-gear me-2 text-success"></i>Mi Perfil / Mis Datos
+                                        </a>
+                                    </li>
                                     <li><hr class="dropdown-divider" /></li>
                                     <li>
                                         <asp:LinkButton ID="lnkCerrarSesion" runat="server" CssClass="dropdown-item text-danger" OnClick="lnkCerrarSesion_Click" CausesValidation="false">

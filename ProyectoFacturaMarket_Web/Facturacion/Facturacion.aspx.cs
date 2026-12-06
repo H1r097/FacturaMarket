@@ -18,9 +18,9 @@ namespace ProyectoFacturaMarket_Web.Facturacion
     {
         private const string ClaveCarrito = "CarritoFactura";
         private const string ClaveCliente = "ClienteFactura";
+        private const string ClaveUltimaFactura = "UltimaFacturaEmitida";
 
         private readonly ClienteLN clienteLN = new ClienteLN();
-        private readonly CategoriaLN categoriaLN = new CategoriaLN();
         private readonly ProductoLN productoLN = new ProductoLN();
         private readonly FacturaLN facturaLN = new FacturaLN();
 
@@ -53,13 +53,7 @@ namespace ProyectoFacturaMarket_Web.Facturacion
 
             if (!IsPostBack)
             {
-                string busquedaInicial = Request.QueryString["q"];
-                if (!string.IsNullOrWhiteSpace(busquedaInicial))
-                    txtBuscarProducto.Text = busquedaInicial.Trim();
-
-                CargarCategorias();
                 CargarClienteInicial();
-                CargarCatalogo();
                 EnlazarCarritoYTotales();
 
                 if (SesionWeb.EsAdmin)
@@ -82,24 +76,14 @@ namespace ProyectoFacturaMarket_Web.Facturacion
                     }
                 }
 
-                CargarConsumidorFinal();
-            }
-            catch (ControladorExcepciones ex)
-            {
-                MostrarMensaje(ex.Message, false);
-            }
-        }
+                if (ClienteActual != null && ClienteActual.IDCliente > 0)
+                {
+                    MostrarCliente(ClienteActual);
+                    btnRegistrarCliente.Visible = false;
+                    return;
+                }
 
-        private void CargarCategorias()
-        {
-            try
-            {
-                List<Categoria> categorias = categoriaLN.ListarCategorias();
-                categorias.Insert(0, new Categoria(0, "Todas las categorías", true));
-                ddlCategoria.DataSource = categorias;
-                ddlCategoria.DataTextField = "NombreCategoria";
-                ddlCategoria.DataValueField = "IDCategoria";
-                ddlCategoria.DataBind();
+                CargarConsumidorFinal();
             }
             catch (ControladorExcepciones ex)
             {
@@ -129,21 +113,6 @@ namespace ProyectoFacturaMarket_Web.Facturacion
             txtApellidoCliente.Text = cliente == null ? string.Empty : cliente.ApellidoCliente;
         }
 
-        private void CargarCatalogo()
-        {
-            try
-            {
-                int idCategoria = 0;
-                int.TryParse(ddlCategoria.SelectedValue, out idCategoria);
-                gvCatalogo.DataSource = productoLN.ListarProductosVista(txtBuscarProducto.Text.Trim(), idCategoria);
-                gvCatalogo.DataBind();
-            }
-            catch (ControladorExcepciones ex)
-            {
-                MostrarMensaje(ex.Message, false);
-            }
-        }
-
         private void CargarFacturasRecientes()
         {
             try
@@ -159,15 +128,17 @@ namespace ProyectoFacturaMarket_Web.Facturacion
 
         private void EnlazarCarritoYTotales()
         {
-            gvCarrito.DataSource = Carrito;
+            List<DetalleFactura> carrito = Carrito;
+            gvCarrito.DataSource = carrito;
             gvCarrito.DataBind();
+            lblCantidadLineas.Text = carrito.Count.ToString();
 
             decimal descuento = 0m;
             decimal.TryParse(txtDescuento.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out descuento);
 
             try
             {
-                Factura totales = facturaLN.CalcularTotales(Carrito, descuento);
+                Factura totales = facturaLN.CalcularTotales(carrito, descuento);
                 decimal subtotalGeneral = totales.Subtotal0 + totales.Subtotal15;
                 lblSubtotal.Text = subtotalGeneral.ToString("N2", CultureInfo.CurrentCulture);
                 lblTotalPagar.Text = totales.TotalPagar.ToString("N2", CultureInfo.CurrentCulture);
@@ -223,7 +194,7 @@ namespace ProyectoFacturaMarket_Web.Facturacion
                 Cliente nuevo = new Cliente
                 {
                     Identificacion = id,
-                    TipoIdentificacion = id.Length == 13 ? "RUC" : "Identificación",
+                    TipoIdentificacion = id.Length == 13 ? "RUC" : "Cédula",
                     NombreCliente = txtNombreCliente.Text,
                     ApellidoCliente = txtApellidoCliente.Text,
                     Direccion = string.Empty,
@@ -241,67 +212,53 @@ namespace ProyectoFacturaMarket_Web.Facturacion
             }
         }
 
-        protected void FiltrosCatalogo_Changed(object sender, EventArgs e)
-        {
-            CargarCatalogo();
-        }
-
-        protected void gvCatalogo_RowCommand(object sender, GridViewCommandEventArgs e)
-        {
-            if (e.CommandName != "AgregarCarrito")
-                return;
-
-            pnlMensaje.Visible = false;
-
-            if (!decimal.TryParse(txtCantidadAgregar.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out decimal cantidad) || cantidad <= 0)
-            {
-                MostrarMensaje("Ingrese una cantidad válida mayor que cero.", false);
-                return;
-            }
-
-            try
-            {
-                int idProducto = Convert.ToInt32(e.CommandArgument);
-                Producto producto = productoLN.ObtenerPorId(idProducto);
-                if (producto == null)
-                {
-                    MostrarMensaje("El producto ya no está disponible.", false);
-                    CargarCatalogo();
-                    return;
-                }
-
-                List<DetalleFactura> carrito = Carrito;
-                DetalleFactura existente = carrito.FirstOrDefault(d => d.IDProducto == producto.IDProducto);
-                decimal cantidadActual = existente == null ? 0m : existente.Cantidad;
-
-                if (!facturaLN.ValidarStockDisponible(producto, cantidadActual, cantidad, out decimal disponible))
-                {
-                    MostrarMensaje("Stock insuficiente. Máximo disponible para agregar: " + disponible.ToString("N2", CultureInfo.CurrentCulture), false);
-                    return;
-                }
-
-                if (existente == null)
-                    carrito.Add(new DetalleFactura(producto, cantidad));
-                else
-                    existente.Cantidad = cantidadActual + cantidad;
-
-                Carrito = carrito;
-                EnlazarCarritoYTotales();
-            }
-            catch (ControladorExcepciones ex)
-            {
-                MostrarMensaje(ex.Message, false);
-            }
-        }
-
         protected void gvCarrito_RowCommand(object sender, GridViewCommandEventArgs e)
         {
-            if (e.CommandName != "QuitarItem")
-                return;
-
+            pnlMensaje.Visible = false;
             int idProducto = Convert.ToInt32(e.CommandArgument);
             List<DetalleFactura> carrito = Carrito;
-            carrito.RemoveAll(d => d.IDProducto == idProducto);
+            DetalleFactura item = carrito.FirstOrDefault(d => d.IDProducto == idProducto);
+
+            if (item == null)
+                return;
+
+            if (e.CommandName == "QuitarItem")
+            {
+                carrito.Remove(item);
+            }
+            else if (e.CommandName == "RestarCantidad")
+            {
+                if (item.Cantidad <= 1m)
+                    carrito.Remove(item);
+                else
+                    item.Cantidad -= 1m;
+            }
+            else if (e.CommandName == "SumarCantidad")
+            {
+                try
+                {
+                    Producto producto = productoLN.ObtenerPorId(idProducto);
+                    if (producto == null)
+                    {
+                        MostrarMensaje("El producto ya no está disponible.", false);
+                        return;
+                    }
+
+                    if (!facturaLN.ValidarStockDisponible(producto, item.Cantidad, 1m, out decimal disponible))
+                    {
+                        MostrarMensaje("No hay más stock disponible para " + producto.NombreProducto + " (disponible adicional: " + disponible.ToString("N0", CultureInfo.CurrentCulture) + ").", false);
+                        return;
+                    }
+
+                    item.Cantidad += 1m;
+                }
+                catch (ControladorExcepciones ex)
+                {
+                    MostrarMensaje(ex.Message, false);
+                    return;
+                }
+            }
+
             Carrito = carrito;
             EnlazarCarritoYTotales();
         }
@@ -315,17 +272,17 @@ namespace ProyectoFacturaMarket_Web.Facturacion
         protected void btnNuevaFactura_Click(object sender, EventArgs e)
         {
             pnlMensaje.Visible = false;
+            pnlFacturaEmitida.Visible = false;
             Carrito = new List<DetalleFactura>();
             txtDescuento.Text = "0.00";
-            txtCantidadAgregar.Text = "1";
             CargarClienteInicial();
-            CargarCatalogo();
             EnlazarCarritoYTotales();
         }
 
         protected void btnGuardarFactura_Click(object sender, EventArgs e)
         {
             pnlMensaje.Visible = false;
+            pnlFacturaEmitida.Visible = false;
 
             if (!SesionWeb.EstaAutenticado)
             {
@@ -352,12 +309,17 @@ namespace ProyectoFacturaMarket_Web.Facturacion
                 };
 
                 facturaLN.RegistrarFactura(factura, factura.Detalles);
-                MostrarMensaje("Compra confirmada. Factura " + factura.NumeroFactura + " emitida por $" + factura.TotalPagar.ToString("N2", CultureInfo.CurrentCulture) + ".", true);
+
+                // Guardar comprobante en sesion para descarga directa en PDF
+                Session[ClaveUltimaFactura] = factura;
+                lblNumeroEmitido.Text = factura.NumeroFactura;
+                lblTotalEmitido.Text = factura.TotalPagar.ToString("N2", CultureInfo.CurrentCulture);
+                hlDescargarPdf.NavigateUrl = "~/Facturacion/DescargarComprobante.aspx?id=" + factura.IDFactura;
+                pnlFacturaEmitida.Visible = true;
 
                 Carrito = new List<DetalleFactura>();
                 txtDescuento.Text = "0.00";
                 CargarClienteInicial();
-                CargarCatalogo();
                 EnlazarCarritoYTotales();
 
                 if (SesionWeb.EsAdmin)
@@ -373,16 +335,9 @@ namespace ProyectoFacturaMarket_Web.Facturacion
             }
         }
 
-        protected string ObtenerImagen(string nombreProducto, string nombreCategoria)
+        protected string ObtenerImagen(string nombreProducto)
         {
-            return CatalogoImagenes.ObtenerRuta(nombreProducto, nombreCategoria);
-        }
-
-        protected string ObtenerClaseBadgeStock(string estado)
-        {
-            if (estado == "AGOTADO") return "badge-stock-agotado";
-            if (estado == "STOCK BAJO") return "badge-stock-bajo";
-            return "badge-stock-normal";
+            return CatalogoImagenes.ObtenerRuta(nombreProducto);
         }
 
         private void MostrarMensaje(string mensaje, bool esExito)
