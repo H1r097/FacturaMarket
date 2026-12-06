@@ -45,7 +45,14 @@ namespace ProyectoFacturaMarket_Web.Facturacion
                 if (encontrada == null)
                     return null;
 
-                if (!SesionWeb.EsAdmin && encontrada.IdUsuario != SesionWeb.UsuarioActual.IDUsuario)
+                bool perteneceAlCliente =
+                    encontrada.IdUsuario == SesionWeb.UsuarioActual.IDUsuario ||
+                    (!string.IsNullOrWhiteSpace(SesionWeb.UsuarioActual.Cedula) &&
+                     encontrada.Cliente != null &&
+                     !string.IsNullOrWhiteSpace(encontrada.Cliente.Identificacion) &&
+                     string.Equals(encontrada.Cliente.Identificacion.Trim(), SesionWeb.UsuarioActual.Cedula.Trim(), StringComparison.OrdinalIgnoreCase));
+
+                if (!SesionWeb.EsAdmin && !perteneceAlCliente)
                     return null;
 
                 encontrada.Detalles = facturaLN.ListarDetallesPorFactura(idFactura);

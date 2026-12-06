@@ -15,6 +15,7 @@ namespace ProyectoFacturaMarket_Web
             Usuario usuario = SesionWeb.UsuarioActual;
             bool autenticado = usuario != null;
             bool esAdmin = SesionWeb.EsAdmin;
+            bool esCliente = SesionWeb.EsCliente;
 
             phVisitante.Visible = !autenticado;
             phAutenticado.Visible = autenticado;
@@ -30,6 +31,10 @@ namespace ProyectoFacturaMarket_Web
                 lblUsuarioTop.Text = "Bienvenido a FacturaMarket";
                 lblMiCuenta.Text = "Mi cuenta";
             }
+
+            // Mis Pedidos visible para usuarios autenticados con rol Cliente
+            liMisPedidos.Visible = esCliente;
+            liMisPedidosMenu.Visible = esCliente;
 
             // Opciones administrativas visibles unicamente para Administrador
             liInventario.Visible = esAdmin;
@@ -53,6 +58,8 @@ namespace ProyectoFacturaMarket_Web
                 hlCatalogo.CssClass += " active";
             else if (ruta.IndexOf("Facturacion.aspx", StringComparison.OrdinalIgnoreCase) >= 0)
                 hlFacturacion.CssClass += " active";
+            else if (ruta.IndexOf("MisPedidos.aspx", StringComparison.OrdinalIgnoreCase) >= 0)
+                hlMisPedidos.CssClass += " active";
             else if (ruta.IndexOf("Inventario.aspx", StringComparison.OrdinalIgnoreCase) >= 0)
                 hlInventario.CssClass += " active";
             else if (ruta.IndexOf("Productos.aspx", StringComparison.OrdinalIgnoreCase) >= 0)

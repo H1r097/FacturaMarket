@@ -68,6 +68,11 @@
                                             <i class="bi bi-person-gear me-2 text-success"></i>Mi Perfil / Mis Datos
                                         </a>
                                     </li>
+                                    <li id="liMisPedidosMenu" runat="server" visible="false">
+                                        <a class="dropdown-item" href="~/Facturacion/MisPedidos.aspx" runat="server">
+                                            <i class="bi bi-receipt-cutoff me-2 text-warning"></i>Mis Pedidos
+                                        </a>
+                                    </li>
                                     <li><hr class="dropdown-divider" /></li>
                                     <li>
                                         <asp:LinkButton ID="lnkCerrarSesion" runat="server" CssClass="dropdown-item text-danger" OnClick="lnkCerrarSesion_Click" CausesValidation="false">
@@ -98,6 +103,11 @@
                         <li class="nav-item">
                             <asp:HyperLink ID="hlFacturacion" runat="server" NavigateUrl="~/Facturacion/Facturacion.aspx" CssClass="nav-link">
                                 <i class="bi bi-cart4 me-1"></i>Mi Carrito y Compra
+                            </asp:HyperLink>
+                        </li>
+                        <li class="nav-item" id="liMisPedidos" runat="server" visible="false">
+                            <asp:HyperLink ID="hlMisPedidos" runat="server" NavigateUrl="~/Facturacion/MisPedidos.aspx" CssClass="nav-link">
+                                <i class="bi bi-receipt-cutoff me-1"></i>Mis Pedidos
                             </asp:HyperLink>
                         </li>
                         <li class="nav-item" id="liInventario" runat="server" visible="false">

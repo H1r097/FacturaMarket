@@ -54,12 +54,13 @@ namespace Controlador.Facturacion
                 lista.Where(d => d.AplicaIva).Sum(d => d.SubtotalLinea),
                 2, MidpointRounding.AwayFromZero);
 
+            decimal subtotalGeneral = subtotal0 + subtotal15;
             decimal totalIva = Math.Round(subtotal15 * TarifaIva, 2, MidpointRounding.AwayFromZero);
-            decimal totalAntesDescuento = subtotal0 + subtotal15 + totalIva;
+            decimal totalAntesDescuento = subtotalGeneral + totalIva;
 
             decimal descuentoRedondeado = Math.Round(descuento, 2, MidpointRounding.AwayFromZero);
-            if (descuentoRedondeado < 0 || descuentoRedondeado > totalAntesDescuento)
-                throw new ControladorExcepciones("El descuento debe ser igual o mayor que cero y no puede superar el total de la factura.");
+            if (descuentoRedondeado < 0 || descuentoRedondeado > subtotalGeneral)
+                throw new ControladorExcepciones("El descuento debe ser igual o mayor que cero y no puede superar el subtotal de la factura.");
 
             return new Factura
             {
@@ -140,6 +141,23 @@ namespace Controlador.Facturacion
             }
         }
 
+        public List<Factura> ListarFacturasPorCliente(int idUsuario, string identificacion = "", string filtro = "")
+        {
+            if (idUsuario <= 0)
+                throw new ControladorExcepciones("Usuario no válido para consultar el historial de pedidos.");
+
+            string cedulaLimpia = (identificacion ?? string.Empty).Trim();
+            List<Factura> todas = ListarFacturas(filtro);
+
+            return todas.Where(f =>
+                f.IdUsuario == idUsuario ||
+                (!string.IsNullOrWhiteSpace(cedulaLimpia) &&
+                 f.Cliente != null &&
+                 !string.IsNullOrWhiteSpace(f.Cliente.Identificacion) &&
+                 string.Equals(f.Cliente.Identificacion.Trim(), cedulaLimpia, StringComparison.OrdinalIgnoreCase)))
+                .ToList();
+        }
+
         public List<DetalleFactura> ListarDetallesPorFactura(int idFactura)
         {
             try
@@ -164,3 +182,4 @@ namespace Controlador.Facturacion
         }
     }
 }
+

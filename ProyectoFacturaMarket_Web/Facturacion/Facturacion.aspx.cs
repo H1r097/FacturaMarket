@@ -50,6 +50,7 @@ namespace ProyectoFacturaMarket_Web.Facturacion
             pnlRequiereCuenta.Visible = !SesionWeb.EstaAutenticado;
             btnGuardarFactura.Enabled = SesionWeb.EstaAutenticado;
             pnlFacturasRecientes.Visible = SesionWeb.EsAdmin;
+            AplicarCandadoDescuento();
 
             if (!IsPostBack)
             {
@@ -59,6 +60,18 @@ namespace ProyectoFacturaMarket_Web.Facturacion
                 if (SesionWeb.EsAdmin)
                     CargarFacturasRecientes();
             }
+        }
+
+        private void AplicarCandadoDescuento()
+        {
+            bool esAdmin = SesionWeb.EsAdmin;
+            txtDescuento.Enabled = esAdmin;
+            txtDescuento.ReadOnly = !esAdmin;
+            btnAplicarDescuento.Enabled = esAdmin;
+            btnAplicarDescuento.Visible = esAdmin;
+
+            if (!esAdmin)
+                txtDescuento.Text = "0.00";
         }
 
         private void CargarClienteInicial()
@@ -134,7 +147,10 @@ namespace ProyectoFacturaMarket_Web.Facturacion
             lblCantidadLineas.Text = carrito.Count.ToString();
 
             decimal descuento = 0m;
-            decimal.TryParse(txtDescuento.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out descuento);
+            if (SesionWeb.EsAdmin)
+                decimal.TryParse(txtDescuento.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out descuento);
+            else
+                txtDescuento.Text = "0.00";
 
             try
             {
@@ -266,6 +282,10 @@ namespace ProyectoFacturaMarket_Web.Facturacion
         protected void btnAplicarDescuento_Click(object sender, EventArgs e)
         {
             pnlMensaje.Visible = false;
+            if (!SesionWeb.EsAdmin)
+            {
+                txtDescuento.Text = "0.00";
+            }
             EnlazarCarritoYTotales();
         }
 
@@ -290,10 +310,18 @@ namespace ProyectoFacturaMarket_Web.Facturacion
                 return;
             }
 
-            if (!decimal.TryParse(txtDescuento.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out decimal descuento))
+            decimal descuento = 0m;
+            if (SesionWeb.EsAdmin)
             {
-                MostrarMensaje("Ingrese un descuento numérico válido.", false);
-                return;
+                if (!decimal.TryParse(txtDescuento.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out descuento))
+                {
+                    MostrarMensaje("Ingrese un descuento numérico válido.", false);
+                    return;
+                }
+            }
+            else
+            {
+                txtDescuento.Text = "0.00";
             }
 
             try
