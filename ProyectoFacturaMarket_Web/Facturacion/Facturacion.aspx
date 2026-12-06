@@ -30,6 +30,7 @@
                     <h5 class="fw-bold mb-1 text-success">¡Compra confirmada exitosamente!</h5>
                     <div class="text-muted small">
                         Comprobante <strong><asp:Label ID="lblNumeroEmitido" runat="server" /></strong>
+                        &middot; Descuento: <strong>$<asp:Label ID="lblDescuentoEmitido" runat="server" Text="0.00" /></strong>
                         &middot; Total pagado: <strong>$<asp:Label ID="lblTotalEmitido" runat="server" /></strong>
                     </div>
                 </div>
@@ -131,6 +132,15 @@
         <div class="col-lg-4">
             <div class="fm-checkout-box p-4">
                 <h5 class="fw-bold mb-3"><i class="bi bi-credit-card-2-front-fill text-success me-2"></i>Detalle de Pago</h5>
+
+                <asp:Panel ID="pnlCheckDescuentoFrecuente" runat="server" Visible="false" CssClass="alert alert-success py-2 px-3 small mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-patch-check-fill"></i>
+                        <asp:CheckBox ID="chkAplicarDescuentoFrecuente" runat="server" AutoPostBack="true"
+                            OnCheckedChanged="chkAplicarDescuentoFrecuente_CheckedChanged"
+                            CssClass="fw-semibold mb-0" />
+                    </div>
+                </asp:Panel>
 
                 <div class="d-flex justify-content-between mb-2">
                     <span class="text-muted">Subtotal:</span>

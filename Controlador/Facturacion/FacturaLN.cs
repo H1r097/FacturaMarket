@@ -8,9 +8,23 @@ using System.Linq;
 
 namespace Controlador.Facturacion
 {
+    public class ResultadoDescuentoFrecuencia
+    {
+        public int ComprasPreviasEnElMes { get; set; }
+        public int NumeroCompraEnElMes { get; set; }
+        public decimal PorcentajeDescuento { get; set; }
+        public decimal MontoDescuento { get; set; }
+        public string TextoCheckbox { get; set; }
+        public bool AplicaDescuento => PorcentajeDescuento > 0m;
+    }
+
     public class FacturaLN
     {
         public const decimal TarifaIva = 0.15m;
+        public const int CompraMinimaTramo1 = 3;
+        public const int CompraMinimaTramo2 = 6;
+        public const decimal PorcentajeTramo1 = 3m;
+        public const decimal PorcentajeTramo2 = 5m;
         private readonly FacturaCD facturaCD = new FacturaCD();
 
         public string ObtenerSiguienteNumeroFactura()
@@ -69,6 +83,68 @@ namespace Controlador.Facturacion
                 TotalIva = totalIva,
                 Descuento = descuentoRedondeado,
                 TotalPagar = totalAntesDescuento - descuentoRedondeado
+            };
+        }
+
+        public ResultadoDescuentoFrecuencia CalcularDescuentoFrecuenciaMensual(
+            Cliente cliente,
+            IEnumerable<DetalleFactura> detalles,
+            DateTime? fechaReferencia = null)
+        {
+            ResultadoDescuentoFrecuencia sinDescuento = new ResultadoDescuentoFrecuencia
+            {
+                ComprasPreviasEnElMes = 0,
+                NumeroCompraEnElMes = 0,
+                PorcentajeDescuento = 0m,
+                MontoDescuento = 0m,
+                TextoCheckbox = string.Empty
+            };
+
+            if (cliente == null || cliente.IDCliente <= 0)
+                return sinDescuento;
+
+            string identificacion = (cliente.Identificacion ?? string.Empty).Trim();
+            if (string.Equals(identificacion, ClienteLN.IdentificacionConsumidorFinal, StringComparison.OrdinalIgnoreCase))
+                return sinDescuento;
+
+            DateTime fecha = fechaReferencia ?? DateTime.Now;
+            List<Factura> facturas = ListarFacturas();
+            int comprasPreviasMes = facturas.Count(f =>
+                f.IdCliente == cliente.IDCliente &&
+                f.FechaFactura.Year == fecha.Year &&
+                f.FechaFactura.Month == fecha.Month);
+
+            int numeroCompraActual = comprasPreviasMes + 1;
+            decimal porcentaje = 0m;
+            if (numeroCompraActual >= CompraMinimaTramo2)
+                porcentaje = PorcentajeTramo2;
+            else if (numeroCompraActual >= CompraMinimaTramo1)
+                porcentaje = PorcentajeTramo1;
+
+            List<DetalleFactura> lista = detalles == null ? new List<DetalleFactura>() : detalles.ToList();
+            decimal subtotal0 = Math.Round(
+                lista.Where(d => !d.AplicaIva).Sum(d => d.SubtotalLinea),
+                2, MidpointRounding.AwayFromZero);
+            decimal subtotal15 = Math.Round(
+                lista.Where(d => d.AplicaIva).Sum(d => d.SubtotalLinea),
+                2, MidpointRounding.AwayFromZero);
+            decimal subtotal = subtotal0 + subtotal15;
+
+            decimal montoDescuento = porcentaje > 0m && subtotal > 0m
+                ? Math.Round(subtotal * (porcentaje / 100m), 2, MidpointRounding.AwayFromZero)
+                : 0m;
+
+            string textoCheckbox = porcentaje > 0m
+                ? $"Aplicar descuento de Cliente Frecuente - {porcentaje:0}%"
+                : string.Empty;
+
+            return new ResultadoDescuentoFrecuencia
+            {
+                ComprasPreviasEnElMes = comprasPreviasMes,
+                NumeroCompraEnElMes = numeroCompraActual,
+                PorcentajeDescuento = porcentaje,
+                MontoDescuento = montoDescuento,
+                TextoCheckbox = textoCheckbox
             };
         }
 
