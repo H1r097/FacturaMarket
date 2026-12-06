@@ -132,13 +132,21 @@
             <div class="fm-checkout-box p-4">
                 <h5 class="fw-bold mb-3"><i class="bi bi-credit-card-2-front-fill text-success me-2"></i>Detalle de Pago</h5>
 
+                <asp:Panel ID="pnlDescuentoFrecuente" runat="server" Visible="false" CssClass="alert alert-success py-2 px-3 small fw-semibold mb-3 d-flex align-items-center gap-2">
+                    <i class="bi bi-patch-check-fill"></i>
+                    <asp:Label ID="lblDescuentoFrecuente" runat="server" />
+                </asp:Panel>
+
                 <div class="d-flex justify-content-between mb-2">
                     <span class="text-muted">Subtotal:</span>
                     <strong>$<asp:Label ID="lblSubtotal" runat="server" Text="0.00" /></strong>
                 </div>
 
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="text-muted">Descuento ($):</span>
+                    <div>
+                        <span class="text-muted">Descuento ($):</span>
+                        <asp:Label ID="lblCandadoDescuento" runat="server" CssClass="d-block small text-muted" Visible="false" />
+                    </div>
                     <div class="input-group input-group-sm" style="width:140px;">
                         <asp:TextBox ID="txtDescuento" runat="server" CssClass="form-control text-end" Text="0.00" />
                         <asp:Button ID="btnAplicarDescuento" runat="server" Text="OK" CssClass="btn btn-outline-secondary" OnClick="btnAplicarDescuento_Click" />

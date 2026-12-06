@@ -23,6 +23,8 @@ namespace ProyectoFacturaMarket.Facturacion
         private Cliente clienteActual;
         private Producto productoSeleccionado;
         private bool actualizandoCliente;
+        private bool actualizandoDescuentoAutomatico;
+        private readonly Label lblDescuentoFrecuente;
 
         public Principal()
         {
@@ -77,6 +79,16 @@ namespace ProyectoFacturaMarket.Facturacion
             radioButton2.Checked = true;
             actualizandoCliente = false;
             textBox7.Text = "0.00";
+
+            lblDescuentoFrecuente = new Label
+            {
+                AutoSize = true,
+                Location = new System.Drawing.Point(31, 174),
+                ForeColor = System.Drawing.Color.FromArgb(15, 118, 110),
+                Font = new System.Drawing.Font(Font, System.Drawing.FontStyle.Bold),
+                Visible = false
+            };
+            groupBox3.Controls.Add(lblDescuentoFrecuente);
         }
 
         private void Principal_Load(object sender, EventArgs e)
@@ -123,6 +135,7 @@ namespace ProyectoFacturaMarket.Facturacion
             textBox1.Text = cliente == null ? string.Empty : cliente.Identificacion;
             textBox2.Text = cliente == null ? string.Empty : cliente.NombreCliente;
             textBox3.Text = cliente == null ? string.Empty : cliente.ApellidoCliente;
+            AplicarDescuentoAutomaticoFrecuencia();
         }
 
         private void BuscarCliente_Click(object sender, EventArgs e)
@@ -314,11 +327,38 @@ namespace ProyectoFacturaMarket.Facturacion
 
             detalles.RemoveAll(d => d.IDProducto == fila.IDProducto);
             ActualizarGrillaDetalle();
-            CalcularTotales();
+            AplicarDescuentoAutomaticoFrecuencia();
         }
 
         private void Descuento_TextChanged(object sender, EventArgs e)
         {
+            if (!actualizandoDescuentoAutomatico)
+                CalcularTotales();
+        }
+
+        private void AplicarDescuentoAutomaticoFrecuencia()
+        {
+            try
+            {
+                ResultadoDescuentoFrecuencia frecuencia = facturaLN.CalcularDescuentoFrecuenciaMensual(clienteActual, detalles);
+                lblDescuentoFrecuente.Text = frecuencia.Leyenda;
+                lblDescuentoFrecuente.Visible = frecuencia.AplicaDescuento;
+
+                actualizandoDescuentoAutomatico = true;
+                try
+                {
+                    textBox7.Text = frecuencia.MontoDescuento.ToString("N2", CultureInfo.CurrentCulture);
+                }
+                finally
+                {
+                    actualizandoDescuentoAutomatico = false;
+                }
+            }
+            catch (ControladorExcepciones)
+            {
+                lblDescuentoFrecuente.Visible = false;
+            }
+
             CalcularTotales();
         }
 

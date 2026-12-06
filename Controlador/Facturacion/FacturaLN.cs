@@ -8,9 +8,22 @@ using System.Linq;
 
 namespace Controlador.Facturacion
 {
+    public class ResultadoDescuentoFrecuencia
+    {
+        public int ComprasEnElMes { get; set; }
+        public decimal PorcentajeDescuento { get; set; }
+        public decimal MontoDescuento { get; set; }
+        public string Leyenda { get; set; }
+        public bool AplicaDescuento => PorcentajeDescuento > 0m;
+    }
+
     public class FacturaLN
     {
         public const decimal TarifaIva = 0.15m;
+        public const int ComprasMinimasTramo1 = 3;
+        public const int ComprasMinimasTramo2 = 6;
+        public const decimal PorcentajeTramo1 = 3m;
+        public const decimal PorcentajeTramo2 = 5m;
         private readonly FacturaCD facturaCD = new FacturaCD();
 
         public string ObtenerSiguienteNumeroFactura()
@@ -54,12 +67,13 @@ namespace Controlador.Facturacion
                 lista.Where(d => d.AplicaIva).Sum(d => d.SubtotalLinea),
                 2, MidpointRounding.AwayFromZero);
 
+            decimal subtotalGeneral = subtotal0 + subtotal15;
             decimal totalIva = Math.Round(subtotal15 * TarifaIva, 2, MidpointRounding.AwayFromZero);
-            decimal totalAntesDescuento = subtotal0 + subtotal15 + totalIva;
+            decimal totalAntesDescuento = subtotalGeneral + totalIva;
 
             decimal descuentoRedondeado = Math.Round(descuento, 2, MidpointRounding.AwayFromZero);
-            if (descuentoRedondeado < 0 || descuentoRedondeado > totalAntesDescuento)
-                throw new ControladorExcepciones("El descuento debe ser igual o mayor que cero y no puede superar el total de la factura.");
+            if (descuentoRedondeado < 0 || descuentoRedondeado > subtotalGeneral)
+                throw new ControladorExcepciones("El descuento debe ser igual o mayor que cero y no puede superar el subtotal de la factura.");
 
             return new Factura
             {
@@ -68,6 +82,65 @@ namespace Controlador.Facturacion
                 TotalIva = totalIva,
                 Descuento = descuentoRedondeado,
                 TotalPagar = totalAntesDescuento - descuentoRedondeado
+            };
+        }
+
+        public ResultadoDescuentoFrecuencia CalcularDescuentoFrecuenciaMensual(
+            Cliente cliente,
+            IEnumerable<DetalleFactura> detalles,
+            DateTime? fechaReferencia = null)
+        {
+            ResultadoDescuentoFrecuencia sinDescuento = new ResultadoDescuentoFrecuencia
+            {
+                ComprasEnElMes = 0,
+                PorcentajeDescuento = 0m,
+                MontoDescuento = 0m,
+                Leyenda = string.Empty
+            };
+
+            if (cliente == null || cliente.IDCliente <= 0)
+                return sinDescuento;
+
+            string identificacion = (cliente.Identificacion ?? string.Empty).Trim();
+            if (string.Equals(identificacion, ClienteLN.IdentificacionConsumidorFinal, StringComparison.OrdinalIgnoreCase))
+                return sinDescuento;
+
+            DateTime fecha = fechaReferencia ?? DateTime.Now;
+            List<Factura> facturas = ListarFacturas();
+            int comprasMes = facturas.Count(f =>
+                f.IdCliente == cliente.IDCliente &&
+                f.FechaFactura.Year == fecha.Year &&
+                f.FechaFactura.Month == fecha.Month);
+
+            decimal porcentaje = 0m;
+            if (comprasMes >= ComprasMinimasTramo2)
+                porcentaje = PorcentajeTramo2;
+            else if (comprasMes >= ComprasMinimasTramo1)
+                porcentaje = PorcentajeTramo1;
+
+            List<DetalleFactura> lista = detalles == null ? new List<DetalleFactura>() : detalles.ToList();
+            decimal subtotal0 = Math.Round(
+                lista.Where(d => !d.AplicaIva).Sum(d => d.SubtotalLinea),
+                2, MidpointRounding.AwayFromZero);
+            decimal subtotal15 = Math.Round(
+                lista.Where(d => d.AplicaIva).Sum(d => d.SubtotalLinea),
+                2, MidpointRounding.AwayFromZero);
+            decimal subtotal = subtotal0 + subtotal15;
+
+            decimal montoDescuento = porcentaje > 0m && subtotal > 0m
+                ? Math.Round(subtotal * (porcentaje / 100m), 2, MidpointRounding.AwayFromZero)
+                : 0m;
+
+            string leyenda = porcentaje > 0m
+                ? $"Cliente frecuente - {porcentaje:0}% desc. aplicado"
+                : string.Empty;
+
+            return new ResultadoDescuentoFrecuencia
+            {
+                ComprasEnElMes = comprasMes,
+                PorcentajeDescuento = porcentaje,
+                MontoDescuento = montoDescuento,
+                Leyenda = leyenda
             };
         }
 
