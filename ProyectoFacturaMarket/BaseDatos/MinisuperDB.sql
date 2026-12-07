@@ -176,8 +176,7 @@ GO
 
 -- =========================================================
 -- PROCEDIMIENTOS ALMACENADOS (dbo.SP_*)
--- Estilo T-SQL basado en SistemaAquaFresh (SET NOCOUNT ON,
--- filtros con @Filtro = NULL, SCOPE_IDENTITY() en inserts)
+
 -- =========================================================
 
 -- =========================================================
