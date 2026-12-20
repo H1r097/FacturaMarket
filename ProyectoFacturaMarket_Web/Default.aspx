@@ -70,14 +70,14 @@
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <span class="fm-product-price">$<%# Eval("PrecioVenta", "{0:N2}") %></span>
                                 <span class='badge <%# ObtenerClaseBadgeStock(Eval("EstadoStock").ToString()) %>'>
-                                    <%# ObtenerTextoStock(Eval("EstadoStock").ToString(), Convert.ToDecimal(Eval("StockActual"))) %>
+                                    <%# ObtenerTextoStock(Eval("EstadoStock").ToString(), Convert.ToInt32(Eval("StockActual"))) %>
                                 </span>
                             </div>
 
                             <div class="mt-auto">
                                 <div class="input-group input-group-sm mb-2">
                                     <span class="input-group-text bg-light">Cant.</span>
-                                    <asp:TextBox ID="txtCantidad" runat="server" CssClass="form-control text-center" Text="1" />
+                                    <asp:TextBox ID="txtCantidad" runat="server" CssClass="form-control text-center" TextMode="Number" min="1" step="1" Text="1" />
                                 </div>
                                 <div class="d-grid">
                                     <asp:Button ID="btnAgregarCarrito" runat="server"
@@ -85,7 +85,7 @@
                                         CommandName="Agregar"
                                         CommandArgument='<%# Eval("IDProducto") %>'
                                         CssClass="btn btn-fm-emerald btn-sm"
-                                        Enabled='<%# Convert.ToDecimal(Eval("StockActual")) > 0 %>' />
+                                        Enabled='<%# Convert.ToInt32(Eval("StockActual")) > 0 %>' />
                                 </div>
                             </div>
                         </div>

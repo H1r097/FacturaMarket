@@ -102,7 +102,7 @@
                                     <div class="d-inline-flex align-items-center gap-1">
                                         <asp:LinkButton ID="lnkRestar" runat="server" CommandName="RestarCantidad" CommandArgument='<%# Eval("IDProducto") %>'
                                             CssClass="btn btn-sm btn-outline-secondary py-0 px-2" ToolTip="Disminuir">-</asp:LinkButton>
-                                        <span class="fw-semibold px-2"><%# Eval("Cantidad", "{0:N2}") %></span>
+                                        <span class="fw-semibold px-2"><%# Eval("Cantidad", "{0:N0}") %></span>
                                         <asp:LinkButton ID="lnkSumar" runat="server" CommandName="SumarCantidad" CommandArgument='<%# Eval("IDProducto") %>'
                                             CssClass="btn btn-sm btn-outline-success py-0 px-2" ToolTip="Aumentar">+</asp:LinkButton>
                                     </div>

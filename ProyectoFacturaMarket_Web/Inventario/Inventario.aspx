@@ -68,8 +68,8 @@
                     <asp:TemplateField HeaderText="Precio Venta">
                         <ItemTemplate><span class="fm-price-tag">$<%# Eval("PrecioVenta", "{0:N2}") %></span></ItemTemplate>
                     </asp:TemplateField>
-                    <asp:BoundField DataField="StockActual" HeaderText="Stock Actual" DataFormatString="{0:N3}" />
-                    <asp:BoundField DataField="StockMinimo" HeaderText="Stock Mínimo" DataFormatString="{0:N3}" />
+                    <asp:BoundField DataField="StockActual" HeaderText="Stock Actual" DataFormatString="{0:N0}" />
+                    <asp:BoundField DataField="StockMinimo" HeaderText="Stock Mínimo" DataFormatString="{0:N0}" />
                     <asp:TemplateField HeaderText="Estado">
                         <ItemTemplate>
                             <span class='badge <%# ObtenerClaseBadge(Eval("EstadoStock").ToString()) %>'>

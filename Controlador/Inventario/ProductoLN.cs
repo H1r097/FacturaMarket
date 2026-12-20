@@ -69,7 +69,7 @@ namespace Controlador.Inventario
             }
         }
 
-        public static string ObtenerEstadoStock(decimal stockActual, decimal stockMinimo)
+        public static string ObtenerEstadoStock(int stockActual, int stockMinimo)
         {
             if (stockActual <= 0)
                 return "AGOTADO";

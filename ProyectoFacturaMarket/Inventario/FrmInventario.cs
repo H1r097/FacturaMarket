@@ -24,6 +24,9 @@ namespace ProyectoFacturaMarket.Inventario
             btnBuscar.Click += BtnBuscar_Click;
             btnRefrescar.Click += BtnRefrescar_Click;
             dgvInventario.CellFormatting += DgvInventario_CellFormatting;
+
+            colStockActual.DefaultCellStyle.Format = "N0";
+            colStockMinimo.DefaultCellStyle.Format = "N0";
         }
 
         private void FrmInventario_Load(object sender, EventArgs e)

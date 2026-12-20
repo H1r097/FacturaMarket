@@ -110,12 +110,12 @@ namespace ProyectoFacturaMarket_Web
             pnlMensaje.Visible = false;
 
             TextBox txtCantidad = e.Item.FindControl("txtCantidad") as TextBox;
-            decimal cantidad = 1m;
+            int cantidad = 1;
             if (txtCantidad == null ||
-                !decimal.TryParse(txtCantidad.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out cantidad) ||
+                !int.TryParse(txtCantidad.Text.Trim(), NumberStyles.Integer, CultureInfo.CurrentCulture, out cantidad) ||
                 cantidad <= 0)
             {
-                MostrarMensaje("Ingresa una cantidad válida mayor que cero.", false);
+                MostrarMensaje("Ingresa una cantidad entera válida mayor que cero.", false);
                 return;
             }
 
@@ -132,11 +132,11 @@ namespace ProyectoFacturaMarket_Web
 
                 List<DetalleFactura> carrito = Carrito;
                 DetalleFactura existente = carrito.FirstOrDefault(d => d.IDProducto == producto.IDProducto);
-                decimal cantidadActual = existente == null ? 0m : existente.Cantidad;
+                int cantidadActual = existente == null ? 0 : existente.Cantidad;
 
-                if (!facturaLN.ValidarStockDisponible(producto, cantidadActual, cantidad, out decimal disponible))
+                if (!facturaLN.ValidarStockDisponible(producto, cantidadActual, cantidad, out int disponible))
                 {
-                    MostrarMensaje("Stock insuficiente para " + producto.NombreProducto + ". Disponible: " + disponible.ToString("N2", CultureInfo.CurrentCulture), false);
+                    MostrarMensaje("Stock insuficiente para " + producto.NombreProducto + ". Disponible: " + disponible.ToString("N0", CultureInfo.CurrentCulture), false);
                     return;
                 }
 
@@ -170,7 +170,7 @@ namespace ProyectoFacturaMarket_Web
             return "badge-stock-normal";
         }
 
-        protected string ObtenerTextoStock(string estado, decimal stock)
+        protected string ObtenerTextoStock(string estado, int stock)
         {
             if (estado == "AGOTADO") return "Agotado";
             if (estado == "STOCK BAJO") return "Quedan " + stock.ToString("N0", CultureInfo.CurrentCulture);

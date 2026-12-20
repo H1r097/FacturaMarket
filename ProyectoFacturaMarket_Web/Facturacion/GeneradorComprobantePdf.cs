@@ -91,7 +91,7 @@ namespace ProyectoFacturaMarket_Web.Facturacion
 
                 content.AppendLine("0.118 0.161 0.231 rg");
                 AgregarTexto(content, "F1", 9.5f, 50, y, Recortar(desc, 48));
-                AgregarTexto(content, "F1", 9.5f, 330, y, item.Cantidad.ToString("N2", CultureInfo.InvariantCulture));
+                AgregarTexto(content, "F1", 9.5f, 330, y, item.Cantidad.ToString("N0", CultureInfo.InvariantCulture));
                 AgregarTexto(content, "F1", 9.5f, 400, y, "$" + item.PrecioUnitario.ToString("N2", CultureInfo.InvariantCulture));
                 AgregarTexto(content, "F1", 9.5f, 480, y, "$" + item.SubtotalLinea.ToString("N2", CultureInfo.InvariantCulture));
 

@@ -97,7 +97,7 @@
             <asp:GridView ID="gvDetalles" runat="server" AutoGenerateColumns="False" CssClass="table table-sm fm-table mb-0" GridLines="None">
                 <Columns>
                     <asp:BoundField DataField="Descripcion" HeaderText="Producto" />
-                    <asp:BoundField DataField="Cantidad" HeaderText="Cantidad" DataFormatString="{0:N2}" />
+                    <asp:BoundField DataField="Cantidad" HeaderText="Cantidad" DataFormatString="{0:N0}" />
                     <asp:BoundField DataField="PrecioUnitario" HeaderText="P. Unit." DataFormatString="${0:N2}" />
                     <asp:BoundField DataField="SubtotalLinea" HeaderText="Subtotal" DataFormatString="${0:N2}" />
                 </Columns>

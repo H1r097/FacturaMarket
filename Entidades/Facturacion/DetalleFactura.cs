@@ -9,7 +9,7 @@ namespace Entidades.Facturacion
         private int iDProducto;
         private Producto producto;
         private string descripcion;
-        private decimal cantidad;
+        private int cantidad;
         private decimal precioUnitario;
         private bool aplicaIva;
 
@@ -22,11 +22,11 @@ namespace Entidades.Facturacion
         public int IDProducto { get => iDProducto; set => iDProducto = value; }
         public Producto Producto { get => producto; set => producto = value; }
         public string Descripcion { get => descripcion; set => descripcion = value; }
-        public decimal Cantidad { get => cantidad; set => cantidad = value; }
+        public int Cantidad { get => cantidad; set => cantidad = value; }
         public decimal PrecioUnitario { get => precioUnitario; set => precioUnitario = value; }
         public bool AplicaIva { get => aplicaIva; set => aplicaIva = value; }
 
-        public DetalleFactura(int iDProducto, string descripcion, decimal cantidad, decimal precioUnitario, bool aplicaIva)
+        public DetalleFactura(int iDProducto, string descripcion, int cantidad, decimal precioUnitario, bool aplicaIva)
         {
             this.iDProducto = iDProducto;
             this.descripcion = descripcion;
@@ -35,7 +35,7 @@ namespace Entidades.Facturacion
             this.aplicaIva = aplicaIva;
         }
 
-        public DetalleFactura(Producto producto, decimal cantidad)
+        public DetalleFactura(Producto producto, int cantidad)
         {
             if (producto != null)
             {

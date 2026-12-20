@@ -43,16 +43,16 @@ namespace Controlador.Facturacion
             }
         }
 
-        public bool ValidarStockDisponible(Producto producto, decimal cantidadEnCarrito, decimal cantidadAgregar, out decimal disponible)
+        public bool ValidarStockDisponible(Producto producto, int cantidadEnCarrito, int cantidadAgregar, out int disponible)
         {
-            disponible = 0m;
+            disponible = 0;
             if (producto == null)
                 throw new ControladorExcepciones("Seleccione un producto del inventario.");
 
             if (cantidadAgregar <= 0)
                 throw new ControladorExcepciones("La cantidad debe ser mayor que cero.");
 
-            disponible = Math.Max(0m, producto.StockActual - cantidadEnCarrito);
+            disponible = Math.Max(0, producto.StockActual - cantidadEnCarrito);
             return (cantidadEnCarrito + cantidadAgregar) <= producto.StockActual;
         }
 

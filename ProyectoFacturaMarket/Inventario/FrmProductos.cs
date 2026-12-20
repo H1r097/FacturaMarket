@@ -30,6 +30,9 @@ namespace ProyectoFacturaMarket.Inventario
             btnGuardar.Enabled = puedeAdministrar;
             btnModificar.Enabled = puedeAdministrar;
             btnEliminar.Enabled = puedeAdministrar;
+
+            colStockActual.DefaultCellStyle.Format = "N0";
+            colStockMinimo.DefaultCellStyle.Format = "N0";
         }
 
         private void FrmProductos_Load(object sender, EventArgs e)
@@ -75,8 +78,8 @@ namespace ProyectoFacturaMarket.Inventario
             txtNombreProducto.Text = fila.NombreProducto;
             txtPrecioCosto.Text = fila.PrecioCosto.ToString(CultureInfo.CurrentCulture);
             txtPrecioVenta.Text = fila.PrecioVenta.ToString(CultureInfo.CurrentCulture);
-            txtStockActual.Text = fila.StockActual.ToString(CultureInfo.CurrentCulture);
-            txtStockMinimo.Text = fila.StockMinimo.ToString(CultureInfo.CurrentCulture);
+            txtStockActual.Text = fila.StockActual.ToString("0", CultureInfo.CurrentCulture);
+            txtStockMinimo.Text = fila.StockMinimo.ToString("0", CultureInfo.CurrentCulture);
             chkAplicaIva.Checked = fila.AplicaIva;
             cmbCategoria.SelectedValue = fila.IDCategoria;
         }
@@ -188,16 +191,16 @@ namespace ProyectoFacturaMarket.Inventario
                 return false;
             }
 
-            if (!decimal.TryParse(txtStockActual.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out decimal stockActual))
+            if (!int.TryParse(txtStockActual.Text.Trim(), NumberStyles.Integer, CultureInfo.CurrentCulture, out int stockActual))
             {
-                MessageBox.Show("El stock actual debe ser un número válido.", "Dato inválido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("El stock actual debe ser un número entero válido.", "Dato inválido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtStockActual.Focus();
                 return false;
             }
 
-            if (!decimal.TryParse(txtStockMinimo.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out decimal stockMinimo))
+            if (!int.TryParse(txtStockMinimo.Text.Trim(), NumberStyles.Integer, CultureInfo.CurrentCulture, out int stockMinimo))
             {
-                MessageBox.Show("El stock mínimo debe ser un número válido.", "Dato inválido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("El stock mínimo debe ser un número entero válido.", "Dato inválido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtStockMinimo.Focus();
                 return false;
             }

@@ -119,8 +119,8 @@ namespace Datos.BD
             [Parameter(Name = "IDCategoria", DbType = "Int")] int? iDCategoria,
             [Parameter(Name = "PrecioCosto", DbType = "Decimal(18,2)")] decimal? precioCosto,
             [Parameter(Name = "PrecioVenta", DbType = "Decimal(18,2)")] decimal? precioVenta,
-            [Parameter(Name = "StockActual", DbType = "Decimal(18,3)")] decimal? stockActual,
-            [Parameter(Name = "StockMinimo", DbType = "Decimal(18,3)")] decimal? stockMinimo,
+            [Parameter(Name = "StockActual", DbType = "Int")] int? stockActual,
+            [Parameter(Name = "StockMinimo", DbType = "Int")] int? stockMinimo,
             [Parameter(Name = "AplicaIva", DbType = "Bit")] bool? aplicaIva,
             [Parameter(Name = "Estado", DbType = "Bit")] bool? estado)
         {
@@ -135,8 +135,8 @@ namespace Datos.BD
             [Parameter(Name = "IDCategoria", DbType = "Int")] int? iDCategoria,
             [Parameter(Name = "PrecioCosto", DbType = "Decimal(18,2)")] decimal? precioCosto,
             [Parameter(Name = "PrecioVenta", DbType = "Decimal(18,2)")] decimal? precioVenta,
-            [Parameter(Name = "StockActual", DbType = "Decimal(18,3)")] decimal? stockActual,
-            [Parameter(Name = "StockMinimo", DbType = "Decimal(18,3)")] decimal? stockMinimo,
+            [Parameter(Name = "StockActual", DbType = "Int")] int? stockActual,
+            [Parameter(Name = "StockMinimo", DbType = "Int")] int? stockMinimo,
             [Parameter(Name = "AplicaIva", DbType = "Bit")] bool? aplicaIva,
             [Parameter(Name = "Estado", DbType = "Bit")] bool? estado)
         {
@@ -155,7 +155,7 @@ namespace Datos.BD
         [Function(Name = "dbo.SP_DescontarStockProducto")]
         public int SP_DescontarStockProducto(
             [Parameter(Name = "IDProducto", DbType = "Int")] int? iDProducto,
-            [Parameter(Name = "Cantidad", DbType = "Decimal(18,3)")] decimal? cantidad)
+            [Parameter(Name = "Cantidad", DbType = "Int")] int? cantidad)
         {
             IExecuteResult result = ExecuteMethodCall(this, (MethodInfo)MethodBase.GetCurrentMethod(), iDProducto, cantidad);
             return (int)result.ReturnValue;
@@ -300,7 +300,7 @@ namespace Datos.BD
             [Parameter(Name = "IDFactura", DbType = "Int")] int? iDFactura,
             [Parameter(Name = "IDProducto", DbType = "Int")] int? iDProducto,
             [Parameter(Name = "Descripcion", DbType = "NVarChar(150)")] string descripcion,
-            [Parameter(Name = "Cantidad", DbType = "Decimal(18,3)")] decimal? cantidad,
+            [Parameter(Name = "Cantidad", DbType = "Int")] int? cantidad,
             [Parameter(Name = "PrecioUnitario", DbType = "Decimal(18,2)")] decimal? precioUnitario,
             [Parameter(Name = "AplicaIva", DbType = "Bit")] bool? aplicaIva)
         {
@@ -380,8 +380,8 @@ namespace Datos.BD
         private int _IDCategoria;
         private decimal _PrecioCosto;
         private decimal _PrecioVenta;
-        private decimal _StockActual;
-        private decimal _StockMinimo;
+        private int _StockActual;
+        private int _StockMinimo;
         private bool _AplicaIva;
         private bool _Estado;
         private EntitySet<DetalleFacturaTabla> _DetallesFactura;
@@ -428,15 +428,15 @@ namespace Datos.BD
             set { if (_PrecioVenta != value) { SendPropertyChanging(); _PrecioVenta = value; SendPropertyChanged("PrecioVenta"); } }
         }
 
-        [Column(Storage = "_StockActual", DbType = "Decimal(18,3) NOT NULL")]
-        public decimal StockActual
+        [Column(Storage = "_StockActual", DbType = "Int NOT NULL")]
+        public int StockActual
         {
             get => _StockActual;
             set { if (_StockActual != value) { SendPropertyChanging(); _StockActual = value; SendPropertyChanged("StockActual"); } }
         }
 
-        [Column(Storage = "_StockMinimo", DbType = "Decimal(18,3) NOT NULL")]
-        public decimal StockMinimo
+        [Column(Storage = "_StockMinimo", DbType = "Int NOT NULL")]
+        public int StockMinimo
         {
             get => _StockMinimo;
             set { if (_StockMinimo != value) { SendPropertyChanging(); _StockMinimo = value; SendPropertyChanged("StockMinimo"); } }
@@ -810,7 +810,7 @@ namespace Datos.BD
         private int _IDFactura;
         private int _IDProducto;
         private string _Descripcion;
-        private decimal _Cantidad;
+        private int _Cantidad;
         private decimal _PrecioUnitario;
         private bool _AplicaIva;
         private EntityRef<FacturaTabla> _Factura;
@@ -850,8 +850,8 @@ namespace Datos.BD
             set { if (_Descripcion != value) { SendPropertyChanging(); _Descripcion = value; SendPropertyChanged("Descripcion"); } }
         }
 
-        [Column(Storage = "_Cantidad", DbType = "Decimal(18,3) NOT NULL")]
-        public decimal Cantidad
+        [Column(Storage = "_Cantidad", DbType = "Int NOT NULL")]
+        public int Cantidad
         {
             get => _Cantidad;
             set { if (_Cantidad != value) { SendPropertyChanging(); _Cantidad = value; SendPropertyChanged("Cantidad"); } }
@@ -966,8 +966,8 @@ namespace Datos.BD
         [Column(DbType = "NVarChar(100) NOT NULL", CanBeNull = false)] public string NombreCategoria { get; set; }
         [Column(DbType = "Decimal(18,2) NOT NULL")] public decimal PrecioCosto { get; set; }
         [Column(DbType = "Decimal(18,2) NOT NULL")] public decimal PrecioVenta { get; set; }
-        [Column(DbType = "Decimal(18,3) NOT NULL")] public decimal StockActual { get; set; }
-        [Column(DbType = "Decimal(18,3) NOT NULL")] public decimal StockMinimo { get; set; }
+        [Column(DbType = "Int NOT NULL")] public int StockActual { get; set; }
+        [Column(DbType = "Int NOT NULL")] public int StockMinimo { get; set; }
         [Column(DbType = "Bit NOT NULL")] public bool AplicaIva { get; set; }
         [Column(DbType = "Bit NOT NULL")] public bool Estado { get; set; }
     }
@@ -980,8 +980,8 @@ namespace Datos.BD
         [Column(DbType = "NVarChar(100) NOT NULL", CanBeNull = false)] public string NombreCategoria { get; set; }
         [Column(DbType = "Decimal(18,2) NOT NULL")] public decimal PrecioCosto { get; set; }
         [Column(DbType = "Decimal(18,2) NOT NULL")] public decimal PrecioVenta { get; set; }
-        [Column(DbType = "Decimal(18,3) NOT NULL")] public decimal StockActual { get; set; }
-        [Column(DbType = "Decimal(18,3) NOT NULL")] public decimal StockMinimo { get; set; }
+        [Column(DbType = "Int NOT NULL")] public int StockActual { get; set; }
+        [Column(DbType = "Int NOT NULL")] public int StockMinimo { get; set; }
         [Column(DbType = "Bit NOT NULL")] public bool AplicaIva { get; set; }
         [Column(DbType = "Bit NOT NULL")] public bool Estado { get; set; }
     }
@@ -1083,7 +1083,7 @@ namespace Datos.BD
         [Column(DbType = "Int NOT NULL")] public int IDFactura { get; set; }
         [Column(DbType = "Int NOT NULL")] public int IDProducto { get; set; }
         [Column(DbType = "NVarChar(150) NOT NULL", CanBeNull = false)] public string Descripcion { get; set; }
-        [Column(DbType = "Decimal(18,3) NOT NULL")] public decimal Cantidad { get; set; }
+        [Column(DbType = "Int NOT NULL")] public int Cantidad { get; set; }
         [Column(DbType = "Decimal(18,2) NOT NULL")] public decimal PrecioUnitario { get; set; }
         [Column(DbType = "Bit NOT NULL")] public bool AplicaIva { get; set; }
     }

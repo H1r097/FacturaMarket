@@ -40,11 +40,11 @@
                 <div class="row g-2 mb-4">
                     <div class="col-6">
                         <label class="form-label fw-semibold">Stock Actual</label>
-                        <asp:TextBox ID="txtStockActual" runat="server" CssClass="form-control" placeholder="0" />
+                        <asp:TextBox ID="txtStockActual" runat="server" CssClass="form-control" TextMode="Number" min="0" step="1" placeholder="0" />
                     </div>
                     <div class="col-6">
                         <label class="form-label fw-semibold">Stock Mínimo</label>
-                        <asp:TextBox ID="txtStockMinimo" runat="server" CssClass="form-control" placeholder="0" />
+                        <asp:TextBox ID="txtStockMinimo" runat="server" CssClass="form-control" TextMode="Number" min="0" step="1" placeholder="0" />
                     </div>
                 </div>
 
@@ -82,7 +82,7 @@
                                     <div class="small text-muted">Costo: $<%# Eval("PrecioCosto", "{0:N2}") %></div>
                                 </ItemTemplate>
                             </asp:TemplateField>
-                            <asp:BoundField DataField="StockActual" HeaderText="Stock" DataFormatString="{0:N2}" />
+                            <asp:BoundField DataField="StockActual" HeaderText="Stock" DataFormatString="{0:N0}" />
                             <asp:TemplateField HeaderText="Acciones">
                                 <ItemTemplate>
                                     <asp:Button ID="btnEditar" runat="server" Text="Editar" CommandName="EditarProducto"
