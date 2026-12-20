@@ -255,10 +255,10 @@ namespace ProyectoFacturaMarket_Web.Facturacion
             }
             else if (e.CommandName == "RestarCantidad")
             {
-                if (item.Cantidad <= 1m)
+                if (item.Cantidad <= 1)
                     carrito.Remove(item);
                 else
-                    item.Cantidad -= 1m;
+                    item.Cantidad -= 1;
             }
             else if (e.CommandName == "SumarCantidad")
             {
@@ -271,13 +271,13 @@ namespace ProyectoFacturaMarket_Web.Facturacion
                         return;
                     }
 
-                    if (!facturaLN.ValidarStockDisponible(producto, item.Cantidad, 1m, out decimal disponible))
+                    if (!facturaLN.ValidarStockDisponible(producto, item.Cantidad, 1, out int disponible))
                     {
                         MostrarMensaje("No hay más stock disponible para " + producto.NombreProducto + " (disponible adicional: " + disponible.ToString("N0", CultureInfo.CurrentCulture) + ").", false);
                         return;
                     }
 
-                    item.Cantidad += 1m;
+                    item.Cantidad += 1;
                 }
                 catch (ControladorExcepciones ex)
                 {

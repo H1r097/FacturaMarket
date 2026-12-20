@@ -15,8 +15,8 @@
       <Column Name="IDCategoria" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
       <Column Name="PrecioCosto" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
       <Column Name="PrecioVenta" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
-      <Column Name="StockActual" Type="System.Decimal" DbType="Decimal(18,3) NOT NULL" CanBeNull="false" />
-      <Column Name="StockMinimo" Type="System.Decimal" DbType="Decimal(18,3) NOT NULL" CanBeNull="false" />
+      <Column Name="StockActual" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="StockMinimo" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
       <Column Name="AplicaIva" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
       <Column Name="Estado" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
       <Association Name="ProductoTabla_DetalleFacturaTabla" Member="DetallesFactura" ThisKey="IDProducto" OtherKey="IDProducto" Type="DetalleFacturaTabla" />
@@ -70,7 +70,7 @@
       <Column Name="IDFactura" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
       <Column Name="IDProducto" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
       <Column Name="Descripcion" Type="System.String" DbType="NVarChar(150) NOT NULL" CanBeNull="false" />
-      <Column Name="Cantidad" Type="System.Decimal" DbType="Decimal(18,3) NOT NULL" CanBeNull="false" />
+      <Column Name="Cantidad" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
       <Column Name="PrecioUnitario" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
       <Column Name="AplicaIva" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
       <Association Name="FacturaTabla_DetalleFacturaTabla" Member="Factura" ThisKey="IDFactura" OtherKey="IDFactura" Type="FacturaTabla" IsForeignKey="true" />
@@ -118,8 +118,8 @@
       <Column Name="NombreCategoria" Type="System.String" DbType="NVarChar(100) NOT NULL" CanBeNull="false" />
       <Column Name="PrecioCosto" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
       <Column Name="PrecioVenta" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
-      <Column Name="StockActual" Type="System.Decimal" DbType="Decimal(18,3) NOT NULL" CanBeNull="false" />
-      <Column Name="StockMinimo" Type="System.Decimal" DbType="Decimal(18,3) NOT NULL" CanBeNull="false" />
+      <Column Name="StockActual" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="StockMinimo" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
       <Column Name="AplicaIva" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
       <Column Name="Estado" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
     </ElementType>
@@ -133,8 +133,8 @@
       <Column Name="NombreCategoria" Type="System.String" DbType="NVarChar(100) NOT NULL" CanBeNull="false" />
       <Column Name="PrecioCosto" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
       <Column Name="PrecioVenta" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
-      <Column Name="StockActual" Type="System.Decimal" DbType="Decimal(18,3) NOT NULL" CanBeNull="false" />
-      <Column Name="StockMinimo" Type="System.Decimal" DbType="Decimal(18,3) NOT NULL" CanBeNull="false" />
+      <Column Name="StockActual" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="StockMinimo" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
       <Column Name="AplicaIva" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
       <Column Name="Estado" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
     </ElementType>
@@ -144,8 +144,8 @@
     <Parameter Name="IDCategoria" Parameter="iDCategoria" Type="System.Int32" DbType="Int" />
     <Parameter Name="PrecioCosto" Parameter="precioCosto" Type="System.Decimal" DbType="Decimal(18,2)" />
     <Parameter Name="PrecioVenta" Parameter="precioVenta" Type="System.Decimal" DbType="Decimal(18,2)" />
-    <Parameter Name="StockActual" Parameter="stockActual" Type="System.Decimal" DbType="Decimal(18,3)" />
-    <Parameter Name="StockMinimo" Parameter="stockMinimo" Type="System.Decimal" DbType="Decimal(18,3)" />
+    <Parameter Name="StockActual" Parameter="stockActual" Type="System.Int32" DbType="Int" />
+    <Parameter Name="StockMinimo" Parameter="stockMinimo" Type="System.Int32" DbType="Int" />
     <Parameter Name="AplicaIva" Parameter="aplicaIva" Type="System.Boolean" DbType="Bit" />
     <Parameter Name="Estado" Parameter="estado" Type="System.Boolean" DbType="Bit" />
     <ElementType Name="SP_InsertarProductoResult">
@@ -158,8 +158,8 @@
     <Parameter Name="IDCategoria" Parameter="iDCategoria" Type="System.Int32" DbType="Int" />
     <Parameter Name="PrecioCosto" Parameter="precioCosto" Type="System.Decimal" DbType="Decimal(18,2)" />
     <Parameter Name="PrecioVenta" Parameter="precioVenta" Type="System.Decimal" DbType="Decimal(18,2)" />
-    <Parameter Name="StockActual" Parameter="stockActual" Type="System.Decimal" DbType="Decimal(18,3)" />
-    <Parameter Name="StockMinimo" Parameter="stockMinimo" Type="System.Decimal" DbType="Decimal(18,3)" />
+    <Parameter Name="StockActual" Parameter="stockActual" Type="System.Int32" DbType="Int" />
+    <Parameter Name="StockMinimo" Parameter="stockMinimo" Type="System.Int32" DbType="Int" />
     <Parameter Name="AplicaIva" Parameter="aplicaIva" Type="System.Boolean" DbType="Bit" />
     <Parameter Name="Estado" Parameter="estado" Type="System.Boolean" DbType="Bit" />
     <Return Type="System.Int32" />
@@ -170,7 +170,7 @@
   </Function>
   <Function Name="dbo.SP_DescontarStockProducto" Method="SP_DescontarStockProducto">
     <Parameter Name="IDProducto" Parameter="iDProducto" Type="System.Int32" DbType="Int" />
-    <Parameter Name="Cantidad" Parameter="cantidad" Type="System.Decimal" DbType="Decimal(18,3)" />
+    <Parameter Name="Cantidad" Parameter="cantidad" Type="System.Int32" DbType="Int" />
     <Return Type="System.Int32" />
   </Function>
   <Function Name="dbo.SP_ListarClienteFiltro" Method="SP_ListarClienteFiltro">
@@ -313,7 +313,7 @@
     <Parameter Name="IDFactura" Parameter="iDFactura" Type="System.Int32" DbType="Int" />
     <Parameter Name="IDProducto" Parameter="iDProducto" Type="System.Int32" DbType="Int" />
     <Parameter Name="Descripcion" Parameter="descripcion" Type="System.String" DbType="NVarChar(150)" />
-    <Parameter Name="Cantidad" Parameter="cantidad" Type="System.Decimal" DbType="Decimal(18,3)" />
+    <Parameter Name="Cantidad" Parameter="cantidad" Type="System.Int32" DbType="Int" />
     <Parameter Name="PrecioUnitario" Parameter="precioUnitario" Type="System.Decimal" DbType="Decimal(18,2)" />
     <Parameter Name="AplicaIva" Parameter="aplicaIva" Type="System.Boolean" DbType="Bit" />
     <ElementType Name="SP_InsertarDetalleFacturaResult">
@@ -327,7 +327,7 @@
       <Column Name="IDFactura" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
       <Column Name="IDProducto" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
       <Column Name="Descripcion" Type="System.String" DbType="NVarChar(150) NOT NULL" CanBeNull="false" />
-      <Column Name="Cantidad" Type="System.Decimal" DbType="Decimal(18,3) NOT NULL" CanBeNull="false" />
+      <Column Name="Cantidad" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
       <Column Name="PrecioUnitario" Type="System.Decimal" DbType="Decimal(18,2) NOT NULL" CanBeNull="false" />
       <Column Name="AplicaIva" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
     </ElementType>

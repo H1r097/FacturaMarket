@@ -8,8 +8,8 @@ namespace Entidades.ClasesPersonalizadas
         public string NombreCategoria { get; set; }
         public decimal PrecioCosto { get; set; }
         public decimal PrecioVenta { get; set; }
-        public decimal StockActual { get; set; }
-        public decimal StockMinimo { get; set; }
+        public int StockActual { get; set; }
+        public int StockMinimo { get; set; }
         public bool AplicaIva { get; set; }
         public string EstadoStock { get; set; }
         public string TarifaIva => AplicaIva ? "15%" : "0%";

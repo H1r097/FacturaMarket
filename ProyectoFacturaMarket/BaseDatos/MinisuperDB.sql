@@ -28,14 +28,51 @@ BEGIN
 		IDCategoria INT NOT NULL,
 		PrecioCosto DECIMAL(18,2) NOT NULL,
 		PrecioVenta DECIMAL(18,2) NOT NULL,
-		StockActual DECIMAL(18,3) NOT NULL CONSTRAINT DF_Producto_StockActual DEFAULT (0),
-		StockMinimo DECIMAL(18,3) NOT NULL CONSTRAINT DF_Producto_StockMinimo DEFAULT (0),
+		StockActual INT NOT NULL CONSTRAINT DF_Producto_StockActual DEFAULT (0),
+		StockMinimo INT NOT NULL CONSTRAINT DF_Producto_StockMinimo DEFAULT (0),
 		AplicaIva BIT NOT NULL CONSTRAINT DF_Producto_AplicaIva DEFAULT (0),
 		Estado BIT NOT NULL CONSTRAINT DF_Producto_Estado DEFAULT (1),
 		CONSTRAINT FK_Producto_Categoria FOREIGN KEY (IDCategoria) REFERENCES dbo.Categoria(IDCategoria),
 		CONSTRAINT CK_Producto_Precios CHECK (PrecioCosto >= 0 AND PrecioVenta >= 0),
 		CONSTRAINT CK_Producto_Existencias CHECK (StockActual >= 0 AND StockMinimo >= 0)
 	);
+END;
+GO
+
+-- Migracion idempotente: si dbo.Producto ya existia con StockActual/StockMinimo DECIMAL, convertirlos a INT
+IF EXISTS (
+	SELECT 1
+	FROM sys.columns c
+	INNER JOIN sys.types t ON c.user_type_id = t.user_type_id
+	WHERE c.object_id = OBJECT_ID(N'dbo.Producto')
+	  AND c.name IN (N'StockActual', N'StockMinimo')
+	  AND t.name <> N'int'
+)
+BEGIN
+	DECLARE @sqlDropProd NVARCHAR(MAX) = N'';
+
+	SELECT @sqlDropProd = @sqlDropProd + N'ALTER TABLE dbo.Producto DROP CONSTRAINT ' + QUOTENAME(dc.name) + N';'
+	FROM sys.default_constraints dc
+	INNER JOIN sys.columns c ON dc.parent_object_id = c.object_id AND dc.parent_column_id = c.column_id
+	WHERE dc.parent_object_id = OBJECT_ID(N'dbo.Producto')
+	  AND c.name IN (N'StockActual', N'StockMinimo');
+
+	IF OBJECT_ID(N'dbo.CK_Producto_Existencias', N'C') IS NOT NULL
+		SET @sqlDropProd = @sqlDropProd + N'ALTER TABLE dbo.Producto DROP CONSTRAINT CK_Producto_Existencias;';
+
+	IF LEN(@sqlDropProd) > 0
+		EXEC sp_executesql @sqlDropProd;
+
+	UPDATE dbo.Producto
+	SET StockActual = ROUND(StockActual, 0),
+		StockMinimo = ROUND(StockMinimo, 0);
+
+	ALTER TABLE dbo.Producto ALTER COLUMN StockActual INT NOT NULL;
+	ALTER TABLE dbo.Producto ALTER COLUMN StockMinimo INT NOT NULL;
+
+	ALTER TABLE dbo.Producto ADD CONSTRAINT DF_Producto_StockActual DEFAULT (0) FOR StockActual;
+	ALTER TABLE dbo.Producto ADD CONSTRAINT DF_Producto_StockMinimo DEFAULT (0) FOR StockMinimo;
+	ALTER TABLE dbo.Producto ADD CONSTRAINT CK_Producto_Existencias CHECK (StockActual >= 0 AND StockMinimo >= 0);
 END;
 GO
 
@@ -102,7 +139,7 @@ BEGIN
 		IDFactura INT NOT NULL,
 		IDProducto INT NOT NULL,
 		Descripcion NVARCHAR(150) NOT NULL,
-		Cantidad DECIMAL(18,3) NOT NULL,
+		Cantidad INT NOT NULL,
 		PrecioUnitario DECIMAL(18,2) NOT NULL,
 		AplicaIva BIT NOT NULL,
 		CONSTRAINT FK_DetalleFactura_Factura FOREIGN KEY (IDFactura) REFERENCES dbo.Factura(IDFactura),
@@ -110,6 +147,27 @@ BEGIN
 		CONSTRAINT CK_DetalleFactura_Cantidad CHECK (Cantidad > 0),
 		CONSTRAINT CK_DetalleFactura_Precio CHECK (PrecioUnitario >= 0)
 	);
+END;
+GO
+
+-- Migracion idempotente: si dbo.DetalleFactura ya existia con Cantidad DECIMAL, convertirla a INT
+IF EXISTS (
+	SELECT 1
+	FROM sys.columns c
+	INNER JOIN sys.types t ON c.user_type_id = t.user_type_id
+	WHERE c.object_id = OBJECT_ID(N'dbo.DetalleFactura')
+	  AND c.name = N'Cantidad'
+	  AND t.name <> N'int'
+)
+BEGIN
+	IF OBJECT_ID(N'dbo.CK_DetalleFactura_Cantidad', N'C') IS NOT NULL
+		ALTER TABLE dbo.DetalleFactura DROP CONSTRAINT CK_DetalleFactura_Cantidad;
+
+	UPDATE dbo.DetalleFactura
+	SET Cantidad = CASE WHEN ROUND(Cantidad, 0) < 1 THEN 1 ELSE ROUND(Cantidad, 0) END;
+
+	ALTER TABLE dbo.DetalleFactura ALTER COLUMN Cantidad INT NOT NULL;
+	ALTER TABLE dbo.DetalleFactura ADD CONSTRAINT CK_DetalleFactura_Cantidad CHECK (Cantidad > 0);
 END;
 GO
 
@@ -293,8 +351,8 @@ CREATE OR ALTER PROCEDURE dbo.SP_InsertarProducto
     @IDCategoria    INT,
     @PrecioCosto    DECIMAL(18,2),
     @PrecioVenta    DECIMAL(18,2),
-    @StockActual    DECIMAL(18,3),
-    @StockMinimo    DECIMAL(18,3),
+    @StockActual    INT,
+    @StockMinimo    INT,
     @AplicaIva      BIT,
     @Estado         BIT = 1
 AS
@@ -316,8 +374,8 @@ CREATE OR ALTER PROCEDURE dbo.SP_ModificarProducto
     @IDCategoria    INT,
     @PrecioCosto    DECIMAL(18,2),
     @PrecioVenta    DECIMAL(18,2),
-    @StockActual    DECIMAL(18,3),
-    @StockMinimo    DECIMAL(18,3),
+    @StockActual    INT,
+    @StockMinimo    INT,
     @AplicaIva      BIT,
     @Estado         BIT
 AS
@@ -351,12 +409,12 @@ GO
 
 CREATE OR ALTER PROCEDURE dbo.SP_DescontarStockProducto
     @IDProducto INT,
-    @Cantidad   DECIMAL(18,3)
+    @Cantidad   INT
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    DECLARE @StockDisponible DECIMAL(18,3);
+    DECLARE @StockDisponible INT;
 
     SELECT @StockDisponible = StockActual
     FROM dbo.Producto WITH (UPDLOCK, ROWLOCK)
@@ -646,7 +704,7 @@ CREATE OR ALTER PROCEDURE dbo.SP_InsertarDetalleFactura
     @IDFactura      INT,
     @IDProducto     INT,
     @Descripcion    NVARCHAR(150),
-    @Cantidad       DECIMAL(18,3),
+    @Cantidad       INT,
     @PrecioUnitario DECIMAL(18,2),
     @AplicaIva      BIT
 AS

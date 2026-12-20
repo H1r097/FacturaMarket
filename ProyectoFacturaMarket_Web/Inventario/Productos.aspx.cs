@@ -85,14 +85,14 @@ namespace ProyectoFacturaMarket_Web.Inventario
                 MostrarMensaje("Ingrese un precio de venta válido.", false);
                 return;
             }
-            if (!decimal.TryParse(txtStockActual.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out decimal stockActual))
+            if (!int.TryParse(txtStockActual.Text.Trim(), NumberStyles.Integer, CultureInfo.CurrentCulture, out int stockActual))
             {
-                MostrarMensaje("Ingrese un stock actual válido.", false);
+                MostrarMensaje("Ingrese un stock actual entero válido.", false);
                 return;
             }
-            if (!decimal.TryParse(txtStockMinimo.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out decimal stockMinimo))
+            if (!int.TryParse(txtStockMinimo.Text.Trim(), NumberStyles.Integer, CultureInfo.CurrentCulture, out int stockMinimo))
             {
-                MostrarMensaje("Ingrese un stock mínimo válido.", false);
+                MostrarMensaje("Ingrese un stock mínimo entero válido.", false);
                 return;
             }
 
@@ -163,8 +163,8 @@ namespace ProyectoFacturaMarket_Web.Inventario
                         ddlCategoria.SelectedValue = prod.IDCategoria.ToString();
                     txtPrecioCosto.Text = prod.PrecioCosto.ToString("N2", CultureInfo.CurrentCulture);
                     txtPrecioVenta.Text = prod.PrecioVenta.ToString("N2", CultureInfo.CurrentCulture);
-                    txtStockActual.Text = prod.StockActual.ToString(CultureInfo.CurrentCulture);
-                    txtStockMinimo.Text = prod.StockMinimo.ToString(CultureInfo.CurrentCulture);
+                    txtStockActual.Text = prod.StockActual.ToString("0", CultureInfo.InvariantCulture);
+                    txtStockMinimo.Text = prod.StockMinimo.ToString("0", CultureInfo.InvariantCulture);
                 }
             }
             else if (e.CommandName == "DesactivarProducto")

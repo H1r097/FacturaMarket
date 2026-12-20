@@ -60,6 +60,7 @@ namespace ProyectoFacturaMarket.Facturacion
             dataGridView1.Columns[2].DataPropertyName = "PrecioVenta";
             dataGridView1.Columns.Add("colProductoStock", "Stock");
             dataGridView1.Columns[3].DataPropertyName = "StockActual";
+            dataGridView1.Columns[3].DefaultCellStyle.Format = "N0";
 
             dataGridView2.AutoGenerateColumns = true;
             dataGridView2.ReadOnly = true;
@@ -67,9 +68,9 @@ namespace ProyectoFacturaMarket.Facturacion
             dataGridView2.AllowUserToDeleteRows = false;
             dataGridView2.MultiSelect = false;
             dataGridView2.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            numericUpDown1.DecimalPlaces = 3;
-            numericUpDown1.Increment = 0.001m;
-            numericUpDown1.Minimum = 0.001m;
+            numericUpDown1.DecimalPlaces = 0;
+            numericUpDown1.Increment = 1m;
+            numericUpDown1.Minimum = 1m;
             numericUpDown1.Maximum = 1000000m;
             numericUpDown1.Value = 1m;
             textBox5.ReadOnly = true;
@@ -259,15 +260,15 @@ namespace ProyectoFacturaMarket.Facturacion
         {
             try
             {
-                decimal cantidad = numericUpDown1.Value;
+                int cantidad = decimal.ToInt32(numericUpDown1.Value);
                 DetalleFactura existente = productoSeleccionado == null
                     ? null
                     : detalles.FirstOrDefault(d => d.IDProducto == productoSeleccionado.IDProducto);
-                decimal cantidadActual = existente == null ? 0m : existente.Cantidad;
+                int cantidadActual = existente == null ? 0 : existente.Cantidad;
 
-                if (!facturaLN.ValidarStockDisponible(productoSeleccionado, cantidadActual, cantidad, out decimal disponible))
+                if (!facturaLN.ValidarStockDisponible(productoSeleccionado, cantidadActual, cantidad, out int disponible))
                 {
-                    MessageBox.Show("Stock máximo disponible para agregar: " + disponible.ToString("N3", CultureInfo.CurrentCulture),
+                    MessageBox.Show("Stock máximo disponible para agregar: " + disponible.ToString("N0", CultureInfo.CurrentCulture),
                         "Stock insuficiente", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
@@ -298,6 +299,9 @@ namespace ProyectoFacturaMarket.Facturacion
                 SubtotalLinea = d.SubtotalLinea,
                 Impuesto = d.AplicaIva ? "15%" : "0%"
             }).ToList();
+
+            if (dataGridView2.Columns["Cantidad"] != null)
+                dataGridView2.Columns["Cantidad"].DefaultCellStyle.Format = "N0";
         }
 
         private void QuitarProducto_Click(object sender, EventArgs e)
@@ -479,14 +483,14 @@ namespace ProyectoFacturaMarket.Facturacion
             public string NombreProducto { get; set; }
             public string NombreCategoria { get; set; }
             public decimal PrecioVenta { get; set; }
-            public decimal StockActual { get; set; }
+            public int StockActual { get; set; }
         }
 
         private sealed class DetalleFila
         {
             public int IDProducto { get; set; }
             public string Producto { get; set; }
-            public decimal Cantidad { get; set; }
+            public int Cantidad { get; set; }
             public decimal PrecioUnitario { get; set; }
             public decimal SubtotalLinea { get; set; }
             public string Impuesto { get; set; }

@@ -8,14 +8,14 @@ namespace Entidades.Inventario
         private Categoria categoria;
         private decimal precioCosto;
         private decimal precioVenta;
-        private decimal stockMinimo;
-        private decimal stockActual;
+        private int stockMinimo;
+        private int stockActual;
         private bool aplicaIva;
         private bool estado;
 
         public Producto() { }
 
-        public Producto(int iDProducto, string nombreProducto, int iDCategoria, Categoria categoria, decimal precioCosto, decimal precioVenta, decimal stockMinimo, decimal stockActual, bool aplicaIva, bool estado)
+        public Producto(int iDProducto, string nombreProducto, int iDCategoria, Categoria categoria, decimal precioCosto, decimal precioVenta, int stockMinimo, int stockActual, bool aplicaIva, bool estado)
         {
             this.iDProducto = iDProducto;
             this.nombreProducto = nombreProducto;
@@ -35,8 +35,8 @@ namespace Entidades.Inventario
         public Categoria Categoria { get => categoria; set => categoria = value; }
         public decimal PrecioCosto { get => precioCosto; set => precioCosto = value; }
         public decimal PrecioVenta { get => precioVenta; set => precioVenta = value; }
-        public decimal StockMinimo { get => stockMinimo; set => stockMinimo = value; }
-        public decimal StockActual { get => stockActual; set => stockActual = value; }
+        public int StockMinimo { get => stockMinimo; set => stockMinimo = value; }
+        public int StockActual { get => stockActual; set => stockActual = value; }
         public bool AplicaIva { get => aplicaIva; set => aplicaIva = value; }
         public bool Estado { get => estado; set => estado = value; }
     }
