@@ -90,7 +90,7 @@
                                         Text="Agregar al carrito"
                                         CommandName="Agregar"
                                         CommandArgument='<%# Eval("IDProducto") %>'
-                                        CssClass="btn btn-fm-add"
+                                        CssClass="btn btn-fm-primary btn-fm-add w-100 fw-bold"
                                         Enabled='<%# Convert.ToInt32(Eval("StockActual")) > 0 %>' />
                                 </div>
                             </div>

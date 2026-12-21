@@ -121,9 +121,9 @@
             </div>
         </div>
 
-        <!-- Columna derecha: Tarjeta fija/destacada de Resumen de Compra -->
+        <!-- Columna derecha: Tarjeta destacada de Resumen de Compra -->
         <div class="col-lg-5 col-xl-4">
-            <div class="fm-checkout-box fm-checkout-sticky p-4">
+            <div class="fm-checkout-box p-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h5 class="fw-bold mb-0">
                         <i class="bi bi-receipt-cutoff text-success me-2"></i>Resumen de compra
@@ -210,7 +210,7 @@
                 </asp:Panel>
 
                 <div class="d-grid gap-2">
-                    <asp:Button ID="btnGuardarFactura" runat="server" Text="Confirmar y Emitir Factura" CssClass="btn btn-fm-checkout-cta" OnClick="btnGuardarFactura_Click" />
+                    <asp:Button ID="btnGuardarFactura" runat="server" Text="Confirmar y Emitir Factura" CssClass="btn btn-fm-primary btn-fm-checkout-cta btn-lg w-100 fw-bold" OnClick="btnGuardarFactura_Click" />
                 </div>
 
                 <div class="text-center text-muted small mt-3">
