@@ -1,9 +1,9 @@
-﻿using Controlador;
+using Controlador;
 using Controlador.Facturacion;
 using Controlador.Inventario;
 using Entidades.Facturacion;
 using Entidades.Inventario;
-using ProyectoFacturaMarket.Inventario;
+using ProyectoFacturaMarket.Reportes;
 using ProyectoFacturaMarket.Seguridad;
 using System;
 using System.Collections.Generic;
@@ -13,7 +13,7 @@ using System.Windows.Forms;
 
 namespace ProyectoFacturaMarket.Facturacion
 {
-    public partial class Principal : Form
+    public partial class frmFacturacion : Form
     {
         private readonly ClienteLN clienteLN = new ClienteLN();
         private readonly ProductoLN productoLN = new ProductoLN();
@@ -22,71 +22,36 @@ namespace ProyectoFacturaMarket.Facturacion
         private List<Producto> productos = new List<Producto>();
         private Cliente clienteActual;
         private Producto productoSeleccionado;
+        private Factura ultimaFacturaEmitida;
         private bool actualizandoCliente;
 
-        public Principal()
+        public frmFacturacion()
         {
             InitializeComponent();
-            Load += Principal_Load;
-            inicioToolStripMenuItem.Click += FacturacionToolStripMenuItem_Click;
-            productosToolStripMenuItem.Click += ProductosToolStripMenuItem_Click;
-            categoriasToolStripMenuItem.Click += CategoriasToolStripMenuItem_Click;
-            inventarioToolStripMenuItem.Click += InventarioToolStripMenuItem_Click;
-            clientesToolStripMenuItem.Click += ModuloPendienteToolStripMenuItem_Click;
-            usuariosToolStripMenuItem.Click += ModuloPendienteToolStripMenuItem_Click;
-            cerrarSesionToolStripMenuItem.Click += CerrarSesionToolStripMenuItem_Click;
-            button1.Click += BuscarCliente_Click;
-            button2.Click += BuscarProducto_Click;
-            button3.Click += AgregarProducto_Click;
-            button4.Click += LimpiarFactura_Click;
-            button5.Click += GuardarFactura_Click;
-            button7.Click += QuitarProducto_Click;
-            dataGridView1.SelectionChanged += ProductoSeleccionado_Changed;
-            textBox4.TextChanged += BuscarProducto_TextChanged;
-            textBox7.TextChanged += Descuento_TextChanged;
-            radioButton2.CheckedChanged += ConsumidorFinal_CheckedChanged;
+            colProdPrecio.DefaultCellStyle.Format = "N2";
+            colProdStock.DefaultCellStyle.Format = "N0";
+            colDetCantidad.DefaultCellStyle.Format = "N0";
+            colDetPrecio.DefaultCellStyle.Format = "N2";
+            colDetSubtotal.DefaultCellStyle.Format = "N2";
 
-            dataGridView1.AutoGenerateColumns = false;
-            dataGridView1.ReadOnly = true;
-            dataGridView1.AllowUserToAddRows = false;
-            dataGridView1.AllowUserToDeleteRows = false;
-            dataGridView1.MultiSelect = false;
-            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dataGridView1.Columns.Add("colProductoNombre", "Producto");
-            dataGridView1.Columns[0].DataPropertyName = "NombreProducto";
-            dataGridView1.Columns.Add("colProductoCategoria", "Categoría");
-            dataGridView1.Columns[1].DataPropertyName = "NombreCategoria";
-            dataGridView1.Columns.Add("colProductoPrecio", "Precio");
-            dataGridView1.Columns[2].DataPropertyName = "PrecioVenta";
-            dataGridView1.Columns.Add("colProductoStock", "Stock");
-            dataGridView1.Columns[3].DataPropertyName = "StockActual";
-            dataGridView1.Columns[3].DefaultCellStyle.Format = "N0";
-
-            dataGridView2.AutoGenerateColumns = true;
-            dataGridView2.ReadOnly = true;
-            dataGridView2.AllowUserToAddRows = false;
-            dataGridView2.AllowUserToDeleteRows = false;
-            dataGridView2.MultiSelect = false;
-            dataGridView2.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            numericUpDown1.DecimalPlaces = 0;
-            numericUpDown1.Increment = 1m;
-            numericUpDown1.Minimum = 1m;
-            numericUpDown1.Maximum = 1000000m;
-            numericUpDown1.Value = 1m;
-            textBox5.ReadOnly = true;
+            numCantidad.DecimalPlaces = 0;
+            numCantidad.Increment = 1m;
+            numCantidad.Minimum = 1m;
+            numCantidad.Maximum = 1000000m;
+            numCantidad.Value = 1m;
+            txtPrecioUnitario.ReadOnly = true;
+            txtSubtotal.ReadOnly = true;
+            txtIva.ReadOnly = true;
+            txtTotal.ReadOnly = true;
+            txtDescuento.Text = "0.00";
+            rbEfectivo.Checked = true;
             actualizandoCliente = true;
-            radioButton2.Checked = true;
+            rbConsumidorFinal.Checked = true;
             actualizandoCliente = false;
-            textBox7.Text = "0.00";
         }
 
-        private void Principal_Load(object sender, EventArgs e)
+        private void frmFacturacion_Load(object sender, EventArgs e)
         {
-            Text = "FacturaMarket - Punto de Venta | Usuario: " + SesionUsuario.NombreUsuario + " (" + SesionUsuario.Rol + ")";
-            bool esAdministrador = SesionUsuario.EsAdmin;
-            usuariosToolStripMenuItem.Visible = esAdministrador;
-            categoriasToolStripMenuItem.Visible = esAdministrador;
-
             try
             {
                 CargarConsumidorFinal();
@@ -110,7 +75,7 @@ namespace ProyectoFacturaMarket.Facturacion
             {
                 clienteActual = clienteLN.ObtenerConsumidorFinal();
                 MostrarCliente(clienteActual);
-                radioButton2.Checked = true;
+                rbConsumidorFinal.Checked = true;
             }
             finally
             {
@@ -121,18 +86,19 @@ namespace ProyectoFacturaMarket.Facturacion
         private void MostrarCliente(Cliente cliente)
         {
             clienteActual = cliente;
-            textBox1.Text = cliente == null ? string.Empty : cliente.Identificacion;
-            textBox2.Text = cliente == null ? string.Empty : cliente.NombreCliente;
-            textBox3.Text = cliente == null ? string.Empty : cliente.ApellidoCliente;
+            txtIdentificacion.Text = cliente == null ? string.Empty : cliente.Identificacion;
+            txtNombres.Text = cliente == null ? string.Empty : cliente.NombreCliente;
+            txtApellidos.Text = cliente == null ? string.Empty : cliente.ApellidoCliente;
+            ActualizarDescuentoFrecuente();
         }
 
-        private void BuscarCliente_Click(object sender, EventArgs e)
+        private void btnBuscarCliente_Click(object sender, EventArgs e)
         {
-            string identificacion = textBox1.Text.Trim();
+            string identificacion = txtIdentificacion.Text.Trim();
             if (identificacion.Length == 0)
             {
                 MessageBox.Show("Ingrese la identificación del cliente.", "Dato requerido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                textBox1.Focus();
+                txtIdentificacion.Focus();
                 return;
             }
 
@@ -154,9 +120,9 @@ namespace ProyectoFacturaMarket.Facturacion
                 Cliente nuevo = new Cliente
                 {
                     Identificacion = identificacion,
-                    TipoIdentificacion = radioButton1.Checked ? "RUC" : "Identificación",
-                    NombreCliente = textBox2.Text.Trim(),
-                    ApellidoCliente = textBox3.Text.Trim(),
+                    TipoIdentificacion = rbRuc.Checked ? "RUC" : "Cédula",
+                    NombreCliente = txtNombres.Text.Trim(),
+                    ApellidoCliente = txtApellidos.Text.Trim(),
                     Direccion = string.Empty,
                     Telefono = string.Empty
                 };
@@ -175,9 +141,9 @@ namespace ProyectoFacturaMarket.Facturacion
             }
         }
 
-        private void ConsumidorFinal_CheckedChanged(object sender, EventArgs e)
+        private void rbConsumidorFinal_CheckedChanged(object sender, EventArgs e)
         {
-            if (!radioButton2.Checked || actualizandoCliente)
+            if (!rbConsumidorFinal.Checked || actualizandoCliente)
                 return;
 
             try
@@ -186,11 +152,11 @@ namespace ProyectoFacturaMarket.Facturacion
             }
             catch (ControladorExcepciones ex)
             {
-                MostrarError("cargar el cliente Consumidor Final", ex);
+                MostrarError("cargar Consumidor Final", ex);
             }
             catch (Exception ex)
             {
-                MostrarError("cargar el cliente Consumidor Final", ex);
+                MostrarError("cargar Consumidor Final", ex);
             }
         }
 
@@ -200,12 +166,12 @@ namespace ProyectoFacturaMarket.Facturacion
             AplicarFiltroProductos();
         }
 
-        private void BuscarProducto_TextChanged(object sender, EventArgs e)
+        private void txtBuscarProducto_TextChanged(object sender, EventArgs e)
         {
             AplicarFiltroProductos();
         }
 
-        private void BuscarProducto_Click(object sender, EventArgs e)
+        private void btnBuscarProducto_Click(object sender, EventArgs e)
         {
             try
             {
@@ -223,8 +189,8 @@ namespace ProyectoFacturaMarket.Facturacion
 
         private void AplicarFiltroProductos()
         {
-            string texto = textBox4.Text.Trim();
-            var filas = productos
+            string texto = txtBuscarProducto.Text.Trim();
+            List<ProductoDisponible> filas = productos
                 .Where(p => string.IsNullOrEmpty(texto) || p.NombreProducto.IndexOf(texto, StringComparison.CurrentCultureIgnoreCase) >= 0)
                 .Select(p => new ProductoDisponible
                 {
@@ -236,31 +202,31 @@ namespace ProyectoFacturaMarket.Facturacion
                 })
                 .ToList();
 
-            dataGridView1.DataSource = null;
-            dataGridView1.DataSource = filas;
-            dataGridView1.ClearSelection();
+            dgvProductos.DataSource = null;
+            dgvProductos.DataSource = filas;
+            dgvProductos.ClearSelection();
             productoSeleccionado = null;
-            textBox5.Clear();
+            txtPrecioUnitario.Clear();
         }
 
-        private void ProductoSeleccionado_Changed(object sender, EventArgs e)
+        private void dgvProductos_SelectionChanged(object sender, EventArgs e)
         {
-            if (dataGridView1.SelectedRows.Count == 0)
+            if (dgvProductos.SelectedRows.Count == 0)
                 return;
 
-            ProductoDisponible fila = dataGridView1.SelectedRows[0].DataBoundItem as ProductoDisponible;
+            ProductoDisponible fila = dgvProductos.SelectedRows[0].DataBoundItem as ProductoDisponible;
             if (fila == null)
                 return;
 
             productoSeleccionado = fila.Producto;
-            textBox5.Text = productoSeleccionado.PrecioVenta.ToString("N2", CultureInfo.CurrentCulture);
+            txtPrecioUnitario.Text = productoSeleccionado.PrecioVenta.ToString("N2", CultureInfo.CurrentCulture);
         }
 
-        private void AgregarProducto_Click(object sender, EventArgs e)
+        private void btnAgregar_Click(object sender, EventArgs e)
         {
             try
             {
-                int cantidad = decimal.ToInt32(numericUpDown1.Value);
+                int cantidad = decimal.ToInt32(numCantidad.Value);
                 DetalleFactura existente = productoSeleccionado == null
                     ? null
                     : detalles.FirstOrDefault(d => d.IDProducto == productoSeleccionado.IDProducto);
@@ -279,6 +245,7 @@ namespace ProyectoFacturaMarket.Facturacion
                     existente.Cantidad = cantidadActual + cantidad;
 
                 ActualizarGrillaDetalle();
+                ActualizarDescuentoFrecuente();
                 CalcularTotales();
             }
             catch (ControladorExcepciones ex)
@@ -289,8 +256,8 @@ namespace ProyectoFacturaMarket.Facturacion
 
         private void ActualizarGrillaDetalle()
         {
-            dataGridView2.DataSource = null;
-            dataGridView2.DataSource = detalles.Select(d => new DetalleFila
+            dgvDetalle.DataSource = null;
+            dgvDetalle.DataSource = detalles.Select(d => new DetalleFila
             {
                 IDProducto = d.IDProducto,
                 Producto = d.Descripcion,
@@ -299,29 +266,66 @@ namespace ProyectoFacturaMarket.Facturacion
                 SubtotalLinea = d.SubtotalLinea,
                 Impuesto = d.AplicaIva ? "15%" : "0%"
             }).ToList();
-
-            if (dataGridView2.Columns["Cantidad"] != null)
-                dataGridView2.Columns["Cantidad"].DefaultCellStyle.Format = "N0";
         }
 
-        private void QuitarProducto_Click(object sender, EventArgs e)
+        private void btnQuitar_Click(object sender, EventArgs e)
         {
-            if (dataGridView2.SelectedRows.Count == 0)
+            if (dgvDetalle.SelectedRows.Count == 0)
             {
                 MessageBox.Show("Seleccione una línea de la factura para quitar.", "Selección requerida", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            DetalleFila fila = dataGridView2.SelectedRows[0].DataBoundItem as DetalleFila;
+            DetalleFila fila = dgvDetalle.SelectedRows[0].DataBoundItem as DetalleFila;
             if (fila == null)
                 return;
 
             detalles.RemoveAll(d => d.IDProducto == fila.IDProducto);
             ActualizarGrillaDetalle();
+            ActualizarDescuentoFrecuente();
             CalcularTotales();
         }
 
-        private void Descuento_TextChanged(object sender, EventArgs e)
+        private void ActualizarDescuentoFrecuente()
+        {
+            try
+            {
+                ResultadoDescuentoFrecuencia res = facturaLN.CalcularDescuentoFrecuenciaMensual(clienteActual, detalles, dtpFecha.Value);
+                chkDescuentoFrecuente.Visible = res.AplicaDescuento;
+                if (res.AplicaDescuento)
+                {
+                    chkDescuentoFrecuente.Text = res.TextoCheckbox + " ($" + res.MontoDescuento.ToString("N2", CultureInfo.CurrentCulture) + ")";
+                    if (chkDescuentoFrecuente.Checked)
+                        txtDescuento.Text = res.MontoDescuento.ToString("N2", CultureInfo.CurrentCulture);
+                }
+                else
+                {
+                    chkDescuentoFrecuente.Checked = false;
+                }
+            }
+            catch
+            {
+                chkDescuentoFrecuente.Visible = false;
+                chkDescuentoFrecuente.Checked = false;
+            }
+        }
+
+        private void chkDescuentoFrecuente_CheckedChanged(object sender, EventArgs e)
+        {
+            if (chkDescuentoFrecuente.Checked)
+            {
+                ResultadoDescuentoFrecuencia res = facturaLN.CalcularDescuentoFrecuenciaMensual(clienteActual, detalles, dtpFecha.Value);
+                txtDescuento.Text = res.MontoDescuento.ToString("N2", CultureInfo.CurrentCulture);
+            }
+            else
+            {
+                txtDescuento.Text = "0.00";
+            }
+
+            CalcularTotales();
+        }
+
+        private void txtDescuento_TextChanged(object sender, EventArgs e)
         {
             CalcularTotales();
         }
@@ -329,37 +333,38 @@ namespace ProyectoFacturaMarket.Facturacion
         private void CalcularTotales()
         {
             Factura sinDescuento = facturaLN.CalcularTotales(detalles, 0m);
-            textBox6.Text = (sinDescuento.Subtotal0 + sinDescuento.Subtotal15).ToString("N2", CultureInfo.CurrentCulture);
-            textBox8.Text = sinDescuento.TotalIva.ToString("N2", CultureInfo.CurrentCulture);
+            txtSubtotal.Text = (sinDescuento.Subtotal0 + sinDescuento.Subtotal15).ToString("N2", CultureInfo.CurrentCulture);
+            txtIva.Text = sinDescuento.TotalIva.ToString("N2", CultureInfo.CurrentCulture);
 
             decimal descuento = 0m;
-            if (!string.IsNullOrWhiteSpace(textBox7.Text) &&
-                !decimal.TryParse(textBox7.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out descuento))
+            if (!string.IsNullOrWhiteSpace(txtDescuento.Text) &&
+                !decimal.TryParse(txtDescuento.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out descuento))
             {
-                textBox9.Text = "--";
+                txtTotal.Text = "--";
                 return;
             }
 
             try
             {
                 Factura totales = facturaLN.CalcularTotales(detalles, descuento);
-                textBox9.Text = totales.TotalPagar.ToString("N2", CultureInfo.CurrentCulture);
+                txtTotal.Text = totales.TotalPagar.ToString("N2", CultureInfo.CurrentCulture);
             }
             catch (ControladorExcepciones)
             {
-                textBox9.Text = "--";
+                txtTotal.Text = "--";
             }
         }
 
-        private void LimpiarFactura_Click(object sender, EventArgs e)
+        private void btnLimpiar_Click(object sender, EventArgs e)
         {
             detalles.Clear();
             ActualizarGrillaDetalle();
-            textBox7.Text = "0.00";
-            textBox4.Clear();
-            numericUpDown1.Value = 1m;
+            chkDescuentoFrecuente.Checked = false;
+            txtDescuento.Text = "0.00";
+            txtBuscarProducto.Clear();
+            numCantidad.Value = 1m;
             productoSeleccionado = null;
-            textBox5.Clear();
+            txtPrecioUnitario.Clear();
 
             try
             {
@@ -378,14 +383,14 @@ namespace ProyectoFacturaMarket.Facturacion
             CalcularTotales();
         }
 
-        private void GuardarFactura_Click(object sender, EventArgs e)
+        private void btnGuardarFactura_Click(object sender, EventArgs e)
         {
             decimal descuento = 0m;
-            if (!string.IsNullOrWhiteSpace(textBox7.Text) &&
-                !decimal.TryParse(textBox7.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out descuento))
+            if (!string.IsNullOrWhiteSpace(txtDescuento.Text) &&
+                !decimal.TryParse(txtDescuento.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out descuento))
             {
                 MessageBox.Show("Revise el descuento; debe ser un número válido.", "Descuento inválido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                textBox7.Focus();
+                txtDescuento.Focus();
                 return;
             }
 
@@ -397,14 +402,21 @@ namespace ProyectoFacturaMarket.Facturacion
                     IdCliente = clienteActual == null ? 0 : clienteActual.IDCliente,
                     Cliente = clienteActual,
                     IdUsuario = SesionUsuario.IDUsuario,
+                    Usuario = new Entidades.Seguridad.Usuario
+                    {
+                        IDUsuario = SesionUsuario.IDUsuario,
+                        NombreUsuario = SesionUsuario.NombreUsuario
+                    },
                     Descuento = descuento,
                     Detalles = new List<DetalleFactura>(detalles)
                 };
 
                 facturaLN.RegistrarFactura(factura, factura.Detalles);
+                ultimaFacturaEmitida = factura;
+
                 MessageBox.Show("La factura " + factura.NumeroFactura + " se registró correctamente.",
                     "Venta registrada", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                LimpiarFactura_Click(this, EventArgs.Empty);
+                btnLimpiar_Click(this, EventArgs.Empty);
             }
             catch (ControladorExcepciones ex)
             {
@@ -416,59 +428,23 @@ namespace ProyectoFacturaMarket.Facturacion
             }
         }
 
-        private void FacturacionToolStripMenuItem_Click(object sender, EventArgs e)
+        private void btnImprimirPdf_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("Ya se encuentra en el módulo de facturación.", "Facturación", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
+            if (ultimaFacturaEmitida == null)
+            {
+                MessageBox.Show("Primero registre una factura para generar su comprobante PDF, o consulte el Historial de Facturas.",
+                    "Imprimir PDF", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
 
-        private void ProductosToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            using (FrmProductos formulario = new FrmProductos())
-                formulario.ShowDialog(this);
-            CargarProductosSeguro();
-        }
-
-        private void CategoriasToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            using (FrmCategorias formulario = new FrmCategorias())
-                formulario.ShowDialog(this);
-            CargarProductosSeguro();
-        }
-
-        private void InventarioToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            using (FrmInventario formulario = new FrmInventario())
-                formulario.ShowDialog(this);
-            CargarProductosSeguro();
-        }
-
-        private void CargarProductosSeguro()
-        {
             try
             {
-                CargarProductos();
-            }
-            catch (ControladorExcepciones ex)
-            {
-                MostrarError("actualizar el inventario", ex);
+                FacturaPdfHelper.GenerarYAbrir(ultimaFacturaEmitida, ultimaFacturaEmitida.Detalles);
             }
             catch (Exception ex)
             {
-                MostrarError("actualizar el inventario", ex);
+                MostrarError("generar el comprobante PDF", ex);
             }
-        }
-
-        private void ModuloPendienteToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            ToolStripItem item = sender as ToolStripItem;
-            string nombreModulo = item == null ? "seleccionado" : item.Text;
-            MessageBox.Show("El módulo " + nombreModulo + " estará disponible en una etapa posterior.", "Módulo pendiente", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-
-        private void CerrarSesionToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            SesionUsuario.CerrarSesion();
-            Close();
         }
 
         private static void MostrarError(string operacion, Exception ex)
@@ -497,3 +473,4 @@ namespace ProyectoFacturaMarket.Facturacion
         }
     }
 }
+

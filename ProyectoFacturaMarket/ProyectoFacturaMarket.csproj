@@ -43,49 +43,134 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Facturacion\Principal.cs">
+    <Compile Include="Facturacion\frmAdminCliente.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Facturacion\Principal.Designer.cs">
-      <DependentUpon>Principal.cs</DependentUpon>
+    <Compile Include="Facturacion\frmAdminCliente.Designer.cs">
+      <DependentUpon>frmAdminCliente.cs</DependentUpon>
     </Compile>
-    <Compile Include="Inventario\FrmCategorias.cs">
+    <Compile Include="Facturacion\frmDetalleFactura.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Inventario\FrmCategorias.Designer.cs">
-      <DependentUpon>FrmCategorias.cs</DependentUpon>
+    <Compile Include="Facturacion\frmDetalleFactura.Designer.cs">
+      <DependentUpon>frmDetalleFactura.cs</DependentUpon>
     </Compile>
-    <Compile Include="Inventario\FrmInventario.cs">
+    <Compile Include="Facturacion\frmFacturacion.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Inventario\FrmInventario.Designer.cs">
-      <DependentUpon>FrmInventario.cs</DependentUpon>
+    <Compile Include="Facturacion\frmFacturacion.Designer.cs">
+      <DependentUpon>frmFacturacion.cs</DependentUpon>
     </Compile>
-    <Compile Include="Inventario\FrmProductos.cs">
+    <Compile Include="Facturacion\frmHistorialFacturas.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Inventario\FrmProductos.Designer.cs">
-      <DependentUpon>FrmProductos.cs</DependentUpon>
+    <Compile Include="Facturacion\frmHistorialFacturas.Designer.cs">
+      <DependentUpon>frmHistorialFacturas.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Inventario\frmAdminCategoria.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Inventario\frmAdminCategoria.Designer.cs">
+      <DependentUpon>frmAdminCategoria.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Inventario\frmAdminProducto.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Inventario\frmAdminProducto.Designer.cs">
+      <DependentUpon>frmAdminProducto.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Inventario\frmEditCategoria.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Inventario\frmEditCategoria.Designer.cs">
+      <DependentUpon>frmEditCategoria.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Inventario\frmEditProducto.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Inventario\frmEditProducto.Designer.cs">
+      <DependentUpon>frmEditProducto.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Inventario\frmInventario.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Inventario\frmInventario.Designer.cs">
+      <DependentUpon>frmInventario.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Seguridad\Form1.cs">
+    <Compile Include="Reportes\FacturaPdfHelper.cs" />
+    <Compile Include="Reportes\frmReporteClientes.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Seguridad\Form1.Designer.cs">
-      <DependentUpon>Form1.cs</DependentUpon>
+    <Compile Include="Reportes\frmReporteClientes.Designer.cs">
+      <DependentUpon>frmReporteClientes.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Reportes\frmReporteProductos.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Reportes\frmReporteProductos.Designer.cs">
+      <DependentUpon>frmReporteProductos.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Reportes\frmReporteVentas.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Reportes\frmReporteVentas.Designer.cs">
+      <DependentUpon>frmReporteVentas.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Seguridad\frmAdminUsuario.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Seguridad\frmAdminUsuario.Designer.cs">
+      <DependentUpon>frmAdminUsuario.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Seguridad\frmEditUsuario.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Seguridad\frmEditUsuario.Designer.cs">
+      <DependentUpon>frmEditUsuario.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Seguridad\frmLogin.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Seguridad\frmLogin.Designer.cs">
+      <DependentUpon>frmLogin.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Seguridad\frmMenuPrincipal.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Seguridad\frmMenuPrincipal.Designer.cs">
+      <DependentUpon>frmMenuPrincipal.cs</DependentUpon>
     </Compile>
     <Compile Include="Seguridad\SesionUsuario.cs" />
-    <EmbeddedResource Include="Facturacion\Principal.resx">
-      <DependentUpon>Principal.cs</DependentUpon>
+    <EmbeddedResource Include="Facturacion\frmAdminCliente.resx">
+      <DependentUpon>frmAdminCliente.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Inventario\FrmProductos.resx">
-      <DependentUpon>FrmProductos.cs</DependentUpon>
+    <EmbeddedResource Include="Facturacion\frmHistorialFacturas.resx">
+      <DependentUpon>frmHistorialFacturas.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Inventario\frmAdminCategoria.resx">
+      <DependentUpon>frmAdminCategoria.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Inventario\frmAdminProducto.resx">
+      <DependentUpon>frmAdminProducto.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
       <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reportes\frmReporteClientes.resx">
+      <DependentUpon>frmReporteClientes.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reportes\frmReporteProductos.resx">
+      <DependentUpon>frmReporteProductos.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reportes\frmReporteVentas.resx">
+      <DependentUpon>frmReporteVentas.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Seguridad\frmAdminUsuario.resx">
+      <DependentUpon>frmAdminUsuario.cs</DependentUpon>
     </EmbeddedResource>
     <Compile Include="Properties\Resources.Designer.cs">
       <AutoGen>True</AutoGen>

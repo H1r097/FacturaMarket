@@ -14,6 +14,7 @@ namespace ProyectoFacturaMarket.Seguridad
 
         public static bool EsAdmin => Rol != null && Rol.Equals("Administrador", StringComparison.OrdinalIgnoreCase);
         public static bool EsCajero => Rol != null && Rol.Equals("Cajero", StringComparison.OrdinalIgnoreCase);
+        public static bool EsCliente => Rol != null && Rol.Equals("Cliente", StringComparison.OrdinalIgnoreCase);
 
         public static int IDUsuario { get => iDUsuario; set => iDUsuario = value; }
         public static string Identificacion { get => identificacion; set => identificacion = value; }
