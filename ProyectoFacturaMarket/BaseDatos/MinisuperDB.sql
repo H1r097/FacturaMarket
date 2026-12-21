@@ -32,6 +32,7 @@ BEGIN
 		StockMinimo INT NOT NULL CONSTRAINT DF_Producto_StockMinimo DEFAULT (0),
 		AplicaIva BIT NOT NULL CONSTRAINT DF_Producto_AplicaIva DEFAULT (0),
 		Estado BIT NOT NULL CONSTRAINT DF_Producto_Estado DEFAULT (1),
+		ImagenUrl NVARCHAR(300) NULL,
 		CONSTRAINT FK_Producto_Categoria FOREIGN KEY (IDCategoria) REFERENCES dbo.Categoria(IDCategoria),
 		CONSTRAINT CK_Producto_Precios CHECK (PrecioCosto >= 0 AND PrecioVenta >= 0),
 		CONSTRAINT CK_Producto_Existencias CHECK (StockActual >= 0 AND StockMinimo >= 0)
@@ -73,6 +74,13 @@ BEGIN
 	ALTER TABLE dbo.Producto ADD CONSTRAINT DF_Producto_StockActual DEFAULT (0) FOR StockActual;
 	ALTER TABLE dbo.Producto ADD CONSTRAINT DF_Producto_StockMinimo DEFAULT (0) FOR StockMinimo;
 	ALTER TABLE dbo.Producto ADD CONSTRAINT CK_Producto_Existencias CHECK (StockActual >= 0 AND StockMinimo >= 0);
+END;
+GO
+
+-- Migracion idempotente: agregar columna ImagenUrl a dbo.Producto si aun no existe
+IF COL_LENGTH(N'dbo.Producto', N'ImagenUrl') IS NULL
+BEGIN
+	ALTER TABLE dbo.Producto ADD ImagenUrl NVARCHAR(300) NULL;
 END;
 GO
 
@@ -314,7 +322,8 @@ BEGIN
            p.StockActual,
            p.StockMinimo,
            p.AplicaIva,
-           p.Estado
+           p.Estado,
+           p.ImagenUrl
     FROM dbo.Producto p
     INNER JOIN dbo.Categoria c ON p.IDCategoria = c.IDCategoria
     WHERE p.Estado = 1
@@ -339,7 +348,8 @@ BEGIN
            p.StockActual,
            p.StockMinimo,
            p.AplicaIva,
-           p.Estado
+           p.Estado,
+           p.ImagenUrl
     FROM dbo.Producto p
     INNER JOIN dbo.Categoria c ON p.IDCategoria = c.IDCategoria
     WHERE p.IDProducto = @IDProducto AND p.Estado = 1;
@@ -354,15 +364,16 @@ CREATE OR ALTER PROCEDURE dbo.SP_InsertarProducto
     @StockActual    INT,
     @StockMinimo    INT,
     @AplicaIva      BIT,
-    @Estado         BIT = 1
+    @Estado         BIT = 1,
+    @ImagenUrl      NVARCHAR(300) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
 
     INSERT INTO dbo.Producto
-        (NombreProducto, IDCategoria, PrecioCosto, PrecioVenta, StockActual, StockMinimo, AplicaIva, Estado)
+        (NombreProducto, IDCategoria, PrecioCosto, PrecioVenta, StockActual, StockMinimo, AplicaIva, Estado, ImagenUrl)
     VALUES
-        (@NombreProducto, @IDCategoria, @PrecioCosto, @PrecioVenta, @StockActual, @StockMinimo, @AplicaIva, @Estado);
+        (@NombreProducto, @IDCategoria, @PrecioCosto, @PrecioVenta, @StockActual, @StockMinimo, @AplicaIva, @Estado, @ImagenUrl);
 
     SELECT CAST(SCOPE_IDENTITY() AS INT) AS IDProducto;
 END
@@ -377,7 +388,8 @@ CREATE OR ALTER PROCEDURE dbo.SP_ModificarProducto
     @StockActual    INT,
     @StockMinimo    INT,
     @AplicaIva      BIT,
-    @Estado         BIT
+    @Estado         BIT,
+    @ImagenUrl      NVARCHAR(300) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -390,7 +402,8 @@ BEGIN
         StockActual = @StockActual,
         StockMinimo = @StockMinimo,
         AplicaIva = @AplicaIva,
-        Estado = @Estado
+        Estado = @Estado,
+        ImagenUrl = @ImagenUrl
     WHERE IDProducto = @IDProducto;
 END
 GO

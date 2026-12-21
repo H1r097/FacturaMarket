@@ -122,9 +122,10 @@ namespace Datos.BD
             [Parameter(Name = "StockActual", DbType = "Int")] int? stockActual,
             [Parameter(Name = "StockMinimo", DbType = "Int")] int? stockMinimo,
             [Parameter(Name = "AplicaIva", DbType = "Bit")] bool? aplicaIva,
-            [Parameter(Name = "Estado", DbType = "Bit")] bool? estado)
+            [Parameter(Name = "Estado", DbType = "Bit")] bool? estado,
+            [Parameter(Name = "ImagenUrl", DbType = "NVarChar(300)")] string imagenUrl)
         {
-            IExecuteResult result = ExecuteMethodCall(this, (MethodInfo)MethodBase.GetCurrentMethod(), nombreProducto, iDCategoria, precioCosto, precioVenta, stockActual, stockMinimo, aplicaIva, estado);
+            IExecuteResult result = ExecuteMethodCall(this, (MethodInfo)MethodBase.GetCurrentMethod(), nombreProducto, iDCategoria, precioCosto, precioVenta, stockActual, stockMinimo, aplicaIva, estado, imagenUrl);
             return (ISingleResult<SP_InsertarProductoResult>)result.ReturnValue;
         }
 
@@ -138,9 +139,10 @@ namespace Datos.BD
             [Parameter(Name = "StockActual", DbType = "Int")] int? stockActual,
             [Parameter(Name = "StockMinimo", DbType = "Int")] int? stockMinimo,
             [Parameter(Name = "AplicaIva", DbType = "Bit")] bool? aplicaIva,
-            [Parameter(Name = "Estado", DbType = "Bit")] bool? estado)
+            [Parameter(Name = "Estado", DbType = "Bit")] bool? estado,
+            [Parameter(Name = "ImagenUrl", DbType = "NVarChar(300)")] string imagenUrl)
         {
-            IExecuteResult result = ExecuteMethodCall(this, (MethodInfo)MethodBase.GetCurrentMethod(), iDProducto, nombreProducto, iDCategoria, precioCosto, precioVenta, stockActual, stockMinimo, aplicaIva, estado);
+            IExecuteResult result = ExecuteMethodCall(this, (MethodInfo)MethodBase.GetCurrentMethod(), iDProducto, nombreProducto, iDCategoria, precioCosto, precioVenta, stockActual, stockMinimo, aplicaIva, estado, imagenUrl);
             return (int)result.ReturnValue;
         }
 
@@ -392,6 +394,7 @@ namespace Datos.BD
         private int _StockMinimo;
         private bool _AplicaIva;
         private bool _Estado;
+        private string _ImagenUrl;
         private EntitySet<DetalleFacturaTabla> _DetallesFactura;
         private EntityRef<CategoriaTabla> _Categoria;
 
@@ -462,6 +465,13 @@ namespace Datos.BD
         {
             get => _Estado;
             set { if (_Estado != value) { SendPropertyChanging(); _Estado = value; SendPropertyChanged("Estado"); } }
+        }
+
+        [Column(Storage = "_ImagenUrl", DbType = "NVarChar(300)")]
+        public string ImagenUrl
+        {
+            get => _ImagenUrl;
+            set { if (_ImagenUrl != value) { SendPropertyChanging(); _ImagenUrl = value; SendPropertyChanged("ImagenUrl"); } }
         }
 
         [Association(Name = "ProductoTabla_DetalleFacturaTabla", Storage = "_DetallesFactura", ThisKey = "IDProducto", OtherKey = "IDProducto")]
@@ -978,6 +988,7 @@ namespace Datos.BD
         [Column(DbType = "Int NOT NULL")] public int StockMinimo { get; set; }
         [Column(DbType = "Bit NOT NULL")] public bool AplicaIva { get; set; }
         [Column(DbType = "Bit NOT NULL")] public bool Estado { get; set; }
+        [Column(DbType = "NVarChar(300)")] public string ImagenUrl { get; set; }
     }
 
     public partial class SP_ObtenerProductoPorIdResult
@@ -992,6 +1003,7 @@ namespace Datos.BD
         [Column(DbType = "Int NOT NULL")] public int StockMinimo { get; set; }
         [Column(DbType = "Bit NOT NULL")] public bool AplicaIva { get; set; }
         [Column(DbType = "Bit NOT NULL")] public bool Estado { get; set; }
+        [Column(DbType = "NVarChar(300)")] public string ImagenUrl { get; set; }
     }
 
     public partial class SP_InsertarProductoResult

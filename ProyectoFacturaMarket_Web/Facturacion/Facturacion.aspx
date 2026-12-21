@@ -92,7 +92,7 @@
                         <Columns>
                             <asp:TemplateField HeaderText="">
                                 <ItemTemplate>
-                                    <img src='<%# ResolveUrl(ObtenerImagen(Eval("Descripcion").ToString())) %>'
+                                    <img src='<%# ObtenerImagen(Eval("Producto"), Eval("Descripcion").ToString()) %>'
                                          alt='<%# Eval("Descripcion") %>' class="fm-thumb-sm" />
                                 </ItemTemplate>
                             </asp:TemplateField>

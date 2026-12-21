@@ -356,9 +356,13 @@ namespace ProyectoFacturaMarket_Web.Facturacion
             }
         }
 
-        protected string ObtenerImagen(string nombreProducto)
+        protected string ObtenerImagen(object productoObj, string nombreProducto)
         {
-            return CatalogoImagenes.ObtenerRuta(nombreProducto);
+            Producto producto = productoObj as Producto;
+            string imagenUrl = producto != null ? producto.ImagenUrl : null;
+            string categoria = producto != null && producto.Categoria != null ? producto.Categoria.NombreCategoria : string.Empty;
+            string ruta = CatalogoImagenes.ObtenerRutaConRespaldo(imagenUrl, nombreProducto, categoria);
+            return ResolveUrl("~/" + ruta.TrimStart('~', '/'));
         }
 
         private void MostrarMensaje(string mensaje, bool esExito)

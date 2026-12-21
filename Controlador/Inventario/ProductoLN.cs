@@ -42,7 +42,8 @@ namespace Controlador.Inventario
                 StockActual = p.StockActual,
                 StockMinimo = p.StockMinimo,
                 AplicaIva = p.AplicaIva,
-                EstadoStock = ObtenerEstadoStock(p.StockActual, p.StockMinimo)
+                EstadoStock = ObtenerEstadoStock(p.StockActual, p.StockMinimo),
+                ImagenUrl = p.ImagenUrl
             }).ToList();
         }
 
@@ -183,6 +184,9 @@ namespace Controlador.Inventario
                 throw new ControladorExcepciones("El stock mínimo no puede ser negativo.");
 
             producto.NombreProducto = producto.NombreProducto.Trim();
+            producto.ImagenUrl = string.IsNullOrWhiteSpace(producto.ImagenUrl) ? null : producto.ImagenUrl.Trim();
+            if (producto.ImagenUrl != null && producto.ImagenUrl.Length > 300)
+                throw new ControladorExcepciones("La ruta de la imagen no puede superar los 300 caracteres.");
 
             int idExcluir = esModificacion ? producto.IDProducto : 0;
             if (ExisteNombreProducto(producto.NombreProducto, idExcluir))
