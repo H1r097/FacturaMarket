@@ -1,17 +1,16 @@
-﻿using Controlador;
+using Controlador;
 using Controlador.Seguridad;
 using Entidades.Seguridad;
-using ProyectoFacturaMarket.Facturacion;
 using System;
 using System.Windows.Forms;
 
 namespace ProyectoFacturaMarket.Seguridad
 {
-    public partial class Form1 : Form
+    public partial class frmLogin : Form
     {
         private readonly UsuarioLN usuarioLN = new UsuarioLN();
 
-        public Form1()
+        public frmLogin()
         {
             InitializeComponent();
         }
@@ -30,10 +29,27 @@ namespace ProyectoFacturaMarket.Seguridad
                     return;
                 }
 
+                bool rolPermitido =
+                    string.Equals(usuario.Rol, "Administrador", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(usuario.Rol, "Cajero", StringComparison.OrdinalIgnoreCase);
+
+                if (!rolPermitido)
+                {
+                    SesionUsuario.CerrarSesion();
+                    string mensaje = string.Equals(usuario.Rol, "Cliente", StringComparison.OrdinalIgnoreCase)
+                        ? "El rol Cliente no tiene acceso a la aplicación de escritorio.\r\nPor favor, utilice la tienda Web de FacturaMarket."
+                        : "El rol '" + usuario.Rol + "' no está autorizado para ingresar a la aplicación de escritorio.";
+
+                    MessageBox.Show(mensaje, "Acceso restringido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    txtClave.Clear();
+                    txtUsuario.Focus();
+                    return;
+                }
+
                 SesionUsuario.IniciarSesion(usuario);
-                Principal principal = new Principal();
-                principal.FormClosed += Principal_FormClosed;
-                principal.Show();
+                frmMenuPrincipal menu = new frmMenuPrincipal();
+                menu.FormClosed += MenuPrincipal_FormClosed;
+                menu.Show();
                 Hide();
             }
             catch (ControladorExcepciones ex)
@@ -51,7 +67,7 @@ namespace ProyectoFacturaMarket.Seguridad
             }
         }
 
-        private void Principal_FormClosed(object sender, FormClosedEventArgs e)
+        private void MenuPrincipal_FormClosed(object sender, FormClosedEventArgs e)
         {
             if (SesionUsuario.IDUsuario == 0)
             {
@@ -71,3 +87,4 @@ namespace ProyectoFacturaMarket.Seguridad
         }
     }
 }
+

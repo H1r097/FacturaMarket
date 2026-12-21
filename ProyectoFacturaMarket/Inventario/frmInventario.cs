@@ -4,32 +4,28 @@ using Entidades.ClasesPersonalizadas;
 using Entidades.Inventario;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
 namespace ProyectoFacturaMarket.Inventario
 {
-    public partial class FrmInventario : Form
+    public partial class frmInventario : Form
     {
         private readonly ProductoLN productoLN = new ProductoLN();
         private readonly CategoriaLN categoriaLN = new CategoriaLN();
         private bool cargandoFiltros;
 
-        public FrmInventario()
+        public frmInventario()
         {
             InitializeComponent();
-            Load += FrmInventario_Load;
-            txtBuscar.TextChanged += Filtros_Changed;
-            cmbFiltroCategoria.SelectedIndexChanged += Filtros_Changed;
-            btnBuscar.Click += BtnBuscar_Click;
-            btnRefrescar.Click += BtnRefrescar_Click;
-            dgvInventario.CellFormatting += DgvInventario_CellFormatting;
-
+            dgvInventario.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            colPrecioVenta.DefaultCellStyle.Format = "N2";
             colStockActual.DefaultCellStyle.Format = "N0";
             colStockMinimo.DefaultCellStyle.Format = "N0";
         }
 
-        private void FrmInventario_Load(object sender, EventArgs e)
+        private void frmInventario_Load(object sender, EventArgs e)
         {
             CargarDatos();
         }
@@ -70,12 +66,12 @@ namespace ProyectoFacturaMarket.Inventario
                 AplicarFiltros();
         }
 
-        private void BtnBuscar_Click(object sender, EventArgs e)
+        private void btnBuscar_Click(object sender, EventArgs e)
         {
             AplicarFiltros();
         }
 
-        private void BtnRefrescar_Click(object sender, EventArgs e)
+        private void btnRefrescar_Click(object sender, EventArgs e)
         {
             CargarDatos();
         }
@@ -93,8 +89,16 @@ namespace ProyectoFacturaMarket.Inventario
 
                 dgvInventario.DataSource = null;
                 dgvInventario.DataSource = filas;
-                lblTotalProductosValor.Text = filas.Count.ToString();
-                lblStockCriticoValor.Text = filas.Count(p => p.StockActual <= p.StockMinimo).ToString();
+
+                int total = filas.Count;
+                int normales = filas.Count(p => p.StockActual > p.StockMinimo);
+                int bajo = filas.Count(p => p.StockActual > 0 && p.StockActual <= p.StockMinimo);
+                int agotados = filas.Count(p => p.StockActual <= 0);
+
+                lblTotalProductosValor.Text = total.ToString("N0");
+                lblStockNormalValor.Text = normales.ToString("N0");
+                lblStockBajoValor.Text = bajo.ToString("N0");
+                lblAgotadosValor.Text = agotados.ToString("N0");
             }
             catch (ControladorExcepciones ex)
             {
@@ -107,7 +111,7 @@ namespace ProyectoFacturaMarket.Inventario
             }
         }
 
-        private void DgvInventario_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        private void dgvInventario_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0 || e.RowIndex >= dgvInventario.Rows.Count)
                 return;
@@ -119,13 +123,13 @@ namespace ProyectoFacturaMarket.Inventario
             DataGridViewRow row = dgvInventario.Rows[e.RowIndex];
             if (fila.StockActual <= 0)
             {
-                row.DefaultCellStyle.BackColor = System.Drawing.Color.MistyRose;
-                row.DefaultCellStyle.ForeColor = System.Drawing.Color.DarkRed;
+                row.DefaultCellStyle.BackColor = Color.MistyRose;
+                row.DefaultCellStyle.ForeColor = Color.DarkRed;
             }
             else if (fila.StockActual <= fila.StockMinimo)
             {
-                row.DefaultCellStyle.BackColor = System.Drawing.Color.LemonChiffon;
-                row.DefaultCellStyle.ForeColor = System.Drawing.Color.DarkGoldenrod;
+                row.DefaultCellStyle.BackColor = Color.LemonChiffon;
+                row.DefaultCellStyle.ForeColor = Color.DarkGoldenrod;
             }
             else
             {
@@ -135,3 +139,4 @@ namespace ProyectoFacturaMarket.Inventario
         }
     }
 }
+

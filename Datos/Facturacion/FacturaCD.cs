@@ -184,5 +184,35 @@ namespace Datos.Facturacion
                 throw new DatosExcepciones("Error al listar los detalles de la factura.", ex);
             }
         }
+
+        public bool EliminarFactura(int idFactura)
+        {
+            if (idFactura <= 0)
+                throw new DatosExcepciones("El identificador de la factura no es válido.");
+
+            try
+            {
+                TransactionOptions opciones = new TransactionOptions
+                {
+                    IsolationLevel = IsolationLevel.ReadCommitted
+                };
+
+                using (TransactionScope scope = new TransactionScope(TransactionScopeOption.Required, opciones))
+                using (MinisuperDBDataContext db = MinisuperDBDataContext.Crear())
+                {
+                    db.SP_EliminarFactura(idFactura);
+                    scope.Complete();
+                    return true;
+                }
+            }
+            catch (DatosExcepciones)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                throw new DatosExcepciones("Error al eliminar la factura y restaurar el inventario.", ex);
+            }
+        }
     }
 }

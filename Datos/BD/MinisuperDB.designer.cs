@@ -316,6 +316,14 @@ namespace Datos.BD
             return (ISingleResult<SP_ListarDetallePorFacturaResult>)result.ReturnValue;
         }
 
+        [Function(Name = "dbo.SP_EliminarFactura")]
+        public int SP_EliminarFactura(
+            [Parameter(Name = "IDFactura", DbType = "Int")] int? iDFactura)
+        {
+            IExecuteResult result = ExecuteMethodCall(this, (MethodInfo)MethodBase.GetCurrentMethod(), iDFactura);
+            return (int)result.ReturnValue;
+        }
+
         #endregion
     }
 
