@@ -1,3 +1,4 @@
+using ProyectoFacturaMarket.Estilos;
 using ProyectoFacturaMarket.Facturacion;
 using ProyectoFacturaMarket.Inventario;
 using ProyectoFacturaMarket.Reportes;
@@ -15,6 +16,7 @@ namespace ProyectoFacturaMarket.Seguridad
 
         private void frmMenuPrincipal_Load(object sender, EventArgs e)
         {
+            TemaFacturaMarket.Aplicar(this);
             ConfigurarBarraEstado();
             ConfigurarPermisosPorRol();
         }

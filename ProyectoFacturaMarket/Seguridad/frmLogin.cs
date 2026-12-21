@@ -1,6 +1,7 @@
 using Controlador;
 using Controlador.Seguridad;
 using Entidades.Seguridad;
+using ProyectoFacturaMarket.Estilos;
 using System;
 using System.Windows.Forms;
 
@@ -13,6 +14,12 @@ namespace ProyectoFacturaMarket.Seguridad
         public frmLogin()
         {
             InitializeComponent();
+        }
+
+        private void frmLogin_Load(object sender, EventArgs e)
+        {
+            TemaFacturaMarket.Aplicar(this);
+            txtUsuario.Focus();
         }
 
         private void btnIngresar_Click(object sender, EventArgs e)

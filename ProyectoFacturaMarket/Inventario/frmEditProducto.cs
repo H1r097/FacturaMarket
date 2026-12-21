@@ -2,6 +2,7 @@ using Controlador;
 using Controlador.Inventario;
 using Entidades.ClasesPersonalizadas;
 using Entidades.Inventario;
+using ProyectoFacturaMarket.Estilos;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -21,7 +22,13 @@ namespace ProyectoFacturaMarket.Inventario
         public frmEditProducto()
         {
             InitializeComponent();
+            Load += frmEditProducto_Load;
             CargarCategorias();
+        }
+
+        private void frmEditProducto_Load(object sender, EventArgs e)
+        {
+            TemaFacturaMarket.Aplicar(this);
         }
 
         private void CargarCategorias()

@@ -1,6 +1,7 @@
 using Controlador;
 using Controlador.Seguridad;
 using Entidades.Seguridad;
+using ProyectoFacturaMarket.Estilos;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,6 +21,7 @@ namespace ProyectoFacturaMarket.Seguridad
 
         private void frmAdminUsuario_Load(object sender, EventArgs e)
         {
+            TemaFacturaMarket.Aplicar(this);
             ListarUsuarios();
         }
 

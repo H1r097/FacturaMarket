@@ -3,6 +3,7 @@ using Controlador.Facturacion;
 using Controlador.Inventario;
 using Entidades.Facturacion;
 using Entidades.Inventario;
+using ProyectoFacturaMarket.Estilos;
 using ProyectoFacturaMarket.Reportes;
 using ProyectoFacturaMarket.Seguridad;
 using System;
@@ -31,6 +32,18 @@ namespace ProyectoFacturaMarket.Facturacion
             InitializeComponent();
             dgvProductos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvDetalle.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvProductos.ReadOnly = true;
+            dgvProductos.AllowUserToAddRows = false;
+            dgvProductos.AllowUserToDeleteRows = false;
+            dgvProductos.AllowUserToResizeRows = false;
+            dgvProductos.RowHeadersVisible = false;
+            dgvProductos.RowTemplate.Height = 28;
+            dgvDetalle.ReadOnly = true;
+            dgvDetalle.AllowUserToAddRows = false;
+            dgvDetalle.AllowUserToDeleteRows = false;
+            dgvDetalle.AllowUserToResizeRows = false;
+            dgvDetalle.RowHeadersVisible = false;
+            dgvDetalle.RowTemplate.Height = 28;
             colProdStock.DefaultCellStyle.Format = "N0";
             colProdPrecio.DefaultCellStyle.Format = "N2";
             colDetCantidad.DefaultCellStyle.Format = "N0";
@@ -55,6 +68,7 @@ namespace ProyectoFacturaMarket.Facturacion
 
         private void frmFacturacion_Load(object sender, EventArgs e)
         {
+            TemaFacturaMarket.Aplicar(this);
             try
             {
                 CargarConsumidorFinal();
@@ -413,6 +427,7 @@ namespace ProyectoFacturaMarket.Facturacion
                 !decimal.TryParse(txtDescuento.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out descuento))
             {
                 txtTotal.Text = "--";
+                ActualizarTarjetaResumen(null);
                 return;
             }
 
@@ -420,10 +435,38 @@ namespace ProyectoFacturaMarket.Facturacion
             {
                 Factura totales = facturaLN.CalcularTotales(detalles, descuento);
                 txtTotal.Text = totales.TotalPagar.ToString("N2", CultureInfo.CurrentCulture);
+                ActualizarTarjetaResumen(totales);
             }
             catch (ControladorExcepciones)
             {
                 txtTotal.Text = "--";
+                ActualizarTarjetaResumen(null);
+            }
+        }
+
+        private void ActualizarTarjetaResumen(Factura totales)
+        {
+            lblResumenTotalValor.Text = totales == null
+                ? "--"
+                : "$" + totales.TotalPagar.ToString("N2", CultureInfo.CurrentCulture);
+
+            int lineas = detalles.Count;
+            int unidades = detalles.Sum(d => d.Cantidad);
+            lblResumenArticulos.Text = string.Format(
+                CultureInfo.CurrentCulture,
+                "Artículos: {0:N0} ({1:N0} uds.)",
+                lineas,
+                unidades);
+
+            if (descuentoFrecuenciaActual != null && descuentoFrecuenciaActual.AplicaDescuento)
+            {
+                string pct = descuentoFrecuenciaActual.PorcentajeDescuento.ToString("0", CultureInfo.CurrentCulture) + "%";
+                string estado = chkDescuentoFrecuente.Checked ? "aplicado" : "disponible";
+                lblResumenDescuento.Text = "Descuento frecuente: " + pct + " (" + estado + ")";
+            }
+            else
+            {
+                lblResumenDescuento.Text = "Descuento frecuente: 0%";
             }
         }
 
