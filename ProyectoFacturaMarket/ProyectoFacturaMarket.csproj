@@ -43,6 +43,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Estilos\TemaFacturaMarket.cs" />
     <Compile Include="Facturacion\frmAdminCliente.cs">
       <SubType>Form</SubType>
     </Compile>

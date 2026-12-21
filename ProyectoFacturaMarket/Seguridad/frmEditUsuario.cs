@@ -1,6 +1,7 @@
 using Controlador;
 using Controlador.Seguridad;
 using Entidades.Seguridad;
+using ProyectoFacturaMarket.Estilos;
 using System;
 using System.Windows.Forms;
 
@@ -15,8 +16,14 @@ namespace ProyectoFacturaMarket.Seguridad
         public frmEditUsuario()
         {
             InitializeComponent();
+            Load += frmEditUsuario_Load;
             cmbRol.SelectedIndex = 1; // Cajero por defecto
             chkEstado.Checked = true;
+        }
+
+        private void frmEditUsuario_Load(object sender, EventArgs e)
+        {
+            TemaFacturaMarket.Aplicar(this);
         }
 
         public void setDatos(Usuario usuario)

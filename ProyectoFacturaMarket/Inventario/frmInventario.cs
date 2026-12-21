@@ -2,6 +2,7 @@ using Controlador;
 using Controlador.Inventario;
 using Entidades.ClasesPersonalizadas;
 using Entidades.Inventario;
+using ProyectoFacturaMarket.Estilos;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -27,6 +28,7 @@ namespace ProyectoFacturaMarket.Inventario
 
         private void frmInventario_Load(object sender, EventArgs e)
         {
+            TemaFacturaMarket.Aplicar(this);
             CargarDatos();
         }
 

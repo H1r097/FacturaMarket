@@ -1,6 +1,7 @@
 using Controlador;
 using Controlador.Inventario;
 using Entidades.Inventario;
+using ProyectoFacturaMarket.Estilos;
 using System;
 using System.Windows.Forms;
 
@@ -15,6 +16,12 @@ namespace ProyectoFacturaMarket.Inventario
         public frmEditCategoria()
         {
             InitializeComponent();
+            Load += frmEditCategoria_Load;
+        }
+
+        private void frmEditCategoria_Load(object sender, EventArgs e)
+        {
+            TemaFacturaMarket.Aplicar(this);
         }
 
         public void setDatos(Categoria categoria)

@@ -1,6 +1,7 @@
 using Controlador;
 using Controlador.Facturacion;
 using Entidades.Facturacion;
+using ProyectoFacturaMarket.Estilos;
 using ProyectoFacturaMarket.Reportes;
 using System;
 using System.Collections.Generic;
@@ -32,6 +33,7 @@ namespace ProyectoFacturaMarket.Facturacion
 
         private void frmDetalleFactura_Load(object sender, EventArgs e)
         {
+            TemaFacturaMarket.Aplicar(this);
             if (factura == null)
                 return;
 

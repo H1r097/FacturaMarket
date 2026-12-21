@@ -3,6 +3,7 @@ using Controlador.Facturacion;
 using Controlador.Seguridad;
 using Entidades.Facturacion;
 using Entidades.Seguridad;
+using ProyectoFacturaMarket.Estilos;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -35,6 +36,7 @@ namespace ProyectoFacturaMarket.Reportes
 
         private void frmReporteVentas_Load(object sender, EventArgs e)
         {
+            TemaFacturaMarket.Aplicar(this);
             CargarReporte();
         }
 

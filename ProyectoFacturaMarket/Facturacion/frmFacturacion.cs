@@ -3,6 +3,7 @@ using Controlador.Facturacion;
 using Controlador.Inventario;
 using Entidades.Facturacion;
 using Entidades.Inventario;
+using ProyectoFacturaMarket.Estilos;
 using ProyectoFacturaMarket.Reportes;
 using ProyectoFacturaMarket.Seguridad;
 using System;
@@ -55,6 +56,7 @@ namespace ProyectoFacturaMarket.Facturacion
 
         private void frmFacturacion_Load(object sender, EventArgs e)
         {
+            TemaFacturaMarket.Aplicar(this);
             try
             {
                 CargarConsumidorFinal();

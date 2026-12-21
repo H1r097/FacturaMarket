@@ -1,6 +1,7 @@
 using Controlador;
 using Controlador.Inventario;
 using Entidades.ClasesPersonalizadas;
+using ProyectoFacturaMarket.Estilos;
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
@@ -23,6 +24,7 @@ namespace ProyectoFacturaMarket.Inventario
 
         private void frmAdminProducto_Load(object sender, EventArgs e)
         {
+            TemaFacturaMarket.Aplicar(this);
             ListarProductos();
         }
 

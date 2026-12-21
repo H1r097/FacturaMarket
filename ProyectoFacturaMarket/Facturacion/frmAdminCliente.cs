@@ -1,6 +1,7 @@
 using Controlador;
 using Controlador.Facturacion;
 using Entidades.Facturacion;
+using ProyectoFacturaMarket.Estilos;
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
@@ -19,6 +20,7 @@ namespace ProyectoFacturaMarket.Facturacion
 
         private void frmAdminCliente_Load(object sender, EventArgs e)
         {
+            TemaFacturaMarket.Aplicar(this);
             ListarClientes();
         }
 

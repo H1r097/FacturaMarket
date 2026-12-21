@@ -1,6 +1,7 @@
 using Controlador;
 using Controlador.Facturacion;
 using Entidades.Facturacion;
+using ProyectoFacturaMarket.Estilos;
 using ProyectoFacturaMarket.Reportes;
 using ProyectoFacturaMarket.Seguridad;
 using System;
@@ -27,6 +28,7 @@ namespace ProyectoFacturaMarket.Facturacion
 
         private void frmHistorialFacturas_Load(object sender, EventArgs e)
         {
+            TemaFacturaMarket.Aplicar(this);
             bool esAdmin = SesionUsuario.EsAdmin;
             toolStripSeparator2.Visible = esAdmin;
             toolStripButton3.Visible = esAdmin;
