@@ -1,6 +1,8 @@
 using System;
 using System.Drawing;
+using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Windows.Forms;
 
 namespace ProyectoFacturaMarket.Estilos
@@ -34,6 +36,35 @@ namespace ProyectoFacturaMarket.Estilos
         public static readonly Font FuenteToolStrip = new Font("Segoe UI", 8.5F, FontStyle.Bold);
 
         private static readonly RendererFacturaMarket RendererCompartido = new RendererFacturaMarket();
+        private static readonly Lazy<Icon> IconoOficial = new Lazy<Icon>(CargarIconoAplicacion);
+
+        public static Icon IconoAplicacion => IconoOficial.Value;
+
+        private static Icon CargarIconoAplicacion()
+        {
+            try
+            {
+                Assembly assembly = Assembly.GetExecutingAssembly();
+                using (Stream stream = assembly.GetManifestResourceStream("ProyectoFacturaMarket.Imagenes.facturamarket.ico"))
+                {
+                    if (stream != null)
+                        return new Icon(stream);
+                }
+            }
+            catch
+            {
+                // Respaldo al ícono embebido en el ejecutable
+            }
+
+            try
+            {
+                return Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            }
+            catch
+            {
+                return null;
+            }
+        }
 
         public static void Aplicar(Form form)
         {
@@ -43,6 +74,11 @@ namespace ProyectoFacturaMarket.Estilos
             form.SuspendLayout();
             try
             {
+                if (IconoAplicacion != null)
+                {
+                    form.Icon = IconoAplicacion;
+                }
+
                 if (!EsExcluido(form))
                 {
                     form.BackColor = FondoGeneral;
@@ -267,16 +303,26 @@ namespace ProyectoFacturaMarket.Estilos
 
         public static void EstilizarDataGridView(DataGridView dgv)
         {
+            dgv.ReadOnly = true;
+            dgv.AllowUserToAddRows = false;
+            dgv.AllowUserToDeleteRows = false;
+            dgv.AllowUserToResizeRows = false;
+            dgv.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
+            dgv.RowHeadersVisible = false;
+            dgv.RowTemplate.Height = 28;
+            foreach (DataGridViewRow row in dgv.Rows)
+            {
+                row.Height = 28;
+            }
+
             dgv.BackgroundColor = Superficie;
             dgv.BorderStyle = BorderStyle.None;
             dgv.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
             dgv.GridColor = BordeSuave;
             dgv.EnableHeadersVisualStyles = false;
-            dgv.RowHeadersVisible = false;
             dgv.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
             dgv.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgv.ColumnHeadersHeight = 36;
-            dgv.RowTemplate.Height = 30;
 
             dgv.ColumnHeadersDefaultCellStyle.BackColor = Primario;
             dgv.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;

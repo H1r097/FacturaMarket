@@ -12,6 +12,7 @@
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <Deterministic>true</Deterministic>
+    <ApplicationIcon>Imagenes\facturamarket.ico</ApplicationIcon>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -159,6 +160,7 @@
     <EmbeddedResource Include="Facturacion\frmHistorialFacturas.resx">
       <DependentUpon>frmHistorialFacturas.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Imagenes\facturamarket.ico" />
     <EmbeddedResource Include="Inventario\frmAdminCategoria.resx">
       <DependentUpon>frmAdminCategoria.cs</DependentUpon>
     </EmbeddedResource>
