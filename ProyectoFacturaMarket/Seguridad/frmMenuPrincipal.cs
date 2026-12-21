@@ -19,6 +19,11 @@ namespace ProyectoFacturaMarket.Seguridad
             ConfigurarPermisosPorRol();
         }
 
+        private void frmMenuPrincipal_Shown(object sender, EventArgs e)
+        {
+            AbrirFormulario<frmFacturacion>();
+        }
+
         private void ConfigurarBarraEstado()
         {
             Text = "FacturaMarket — Sistema de Gestión y Facturación (" + SesionUsuario.Rol + ")";

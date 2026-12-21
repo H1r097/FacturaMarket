@@ -208,6 +208,7 @@ namespace ProyectoFacturaMarket.Seguridad
             this.Text = "FacturaMarket — Menú Principal";
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.frmMenuPrincipal_Load);
+            this.Shown += new System.EventHandler(this.frmMenuPrincipal_Shown);
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
             this.statusStrip1.ResumeLayout(false);
