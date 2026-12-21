@@ -49,6 +49,12 @@
     <Compile Include="Facturacion\frmAdminCliente.Designer.cs">
       <DependentUpon>frmAdminCliente.cs</DependentUpon>
     </Compile>
+    <Compile Include="Facturacion\frmDetalleCliente.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Facturacion\frmDetalleCliente.Designer.cs">
+      <DependentUpon>frmDetalleCliente.cs</DependentUpon>
+    </Compile>
     <Compile Include="Facturacion\frmDetalleFactura.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -145,6 +151,9 @@
     <Compile Include="Seguridad\SesionUsuario.cs" />
     <EmbeddedResource Include="Facturacion\frmAdminCliente.resx">
       <DependentUpon>frmAdminCliente.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Facturacion\frmFacturacion.resx">
+      <DependentUpon>frmFacturacion.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Facturacion\frmHistorialFacturas.resx">
       <DependentUpon>frmHistorialFacturas.cs</DependentUpon>

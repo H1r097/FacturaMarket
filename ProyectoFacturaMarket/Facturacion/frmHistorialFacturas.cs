@@ -2,6 +2,7 @@ using Controlador;
 using Controlador.Facturacion;
 using Entidades.Facturacion;
 using ProyectoFacturaMarket.Reportes;
+using ProyectoFacturaMarket.Seguridad;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,6 +26,11 @@ namespace ProyectoFacturaMarket.Facturacion
 
         private void frmHistorialFacturas_Load(object sender, EventArgs e)
         {
+            bool esAdmin = SesionUsuario.EsAdmin;
+            toolStripSeparator2.Visible = esAdmin;
+            toolStripButton3.Visible = esAdmin;
+            toolStripButton3.Enabled = esAdmin;
+
             ListarFacturas();
         }
 
@@ -127,6 +133,50 @@ namespace ProyectoFacturaMarket.Facturacion
             }
         }
 
+        private void toolStripButton3_Click(object sender, EventArgs e)
+        {
+            if (!SesionUsuario.EsAdmin)
+            {
+                MessageBox.Show("Solo un Administrador puede eliminar facturas.", "Permiso denegado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            Factura factura = ObtenerFacturaSeleccionada();
+            if (factura == null)
+            {
+                MessageBox.Show("Seleccione una factura para eliminar.", "Eliminar Factura", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            DialogResult confirmacion = MessageBox.Show(
+                "¿Desea eliminar permanentemente la factura " + factura.NumeroFactura + "?\r\n\r\n" +
+                "Esta acción devolverá las cantidades vendidas al stock del inventario y eliminará la factura y su detalle.",
+                "Confirmar eliminación de factura",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (confirmacion != DialogResult.Yes)
+                return;
+
+            try
+            {
+                if (facturaLN.EliminarFactura(factura.IDFactura))
+                {
+                    MessageBox.Show("La factura " + factura.NumeroFactura + " fue eliminada y el stock fue restaurado correctamente.",
+                        "Factura eliminada", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    ListarFacturas(textBox1.Text.Trim());
+                }
+            }
+            catch (ControladorExcepciones ex)
+            {
+                MessageBox.Show(ex.Message, "Eliminar Factura", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error al eliminar la factura:\r\n" + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         private sealed class FacturaFila
         {
             public Factura Factura { get; set; }
@@ -143,4 +193,3 @@ namespace ProyectoFacturaMarket.Facturacion
         }
     }
 }
-

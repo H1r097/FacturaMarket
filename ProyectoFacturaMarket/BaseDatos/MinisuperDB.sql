@@ -738,3 +738,55 @@ BEGIN
     ORDER BY IDDetalleFactura;
 END
 GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_EliminarFactura
+    @IDFactura INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    DECLARE @TransaccionLocal BIT = 0;
+
+    IF @@TRANCOUNT = 0
+    BEGIN
+        BEGIN TRANSACTION;
+        SET @TransaccionLocal = 1;
+    END
+
+    BEGIN TRY
+        IF NOT EXISTS (SELECT 1 FROM dbo.Factura WHERE IDFactura = @IDFactura)
+        BEGIN
+            RAISERROR(N'No existe la factura con ID %d.', 16, 1, @IDFactura);
+            RETURN;
+        END
+
+        -- Devolver el stock de cada producto incluido en la factura
+        UPDATE p
+        SET p.StockActual = p.StockActual + d.CantidadDevuelta
+        FROM dbo.Producto p
+        INNER JOIN (
+            SELECT IDProducto, SUM(Cantidad) AS CantidadDevuelta
+            FROM dbo.DetalleFactura
+            WHERE IDFactura = @IDFactura
+            GROUP BY IDProducto
+        ) d ON p.IDProducto = d.IDProducto;
+
+        -- Eliminar detalles y cabecera de la factura
+        DELETE FROM dbo.DetalleFactura
+        WHERE IDFactura = @IDFactura;
+
+        DELETE FROM dbo.Factura
+        WHERE IDFactura = @IDFactura;
+
+        IF @TransaccionLocal = 1
+            COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @TransaccionLocal = 1 AND @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+
+        THROW;
+    END CATCH
+END
+GO

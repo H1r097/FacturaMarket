@@ -256,6 +256,30 @@ namespace Controlador.Facturacion
                 throw new ControladorExcepciones("Error inesperado al listar los detalles de la factura.", ex);
             }
         }
+
+        public bool EliminarFactura(int idFactura)
+        {
+            try
+            {
+                if (idFactura <= 0)
+                    throw new ControladorExcepciones("Seleccione una factura válida para eliminar.");
+
+                return facturaCD.EliminarFactura(idFactura);
+            }
+            catch (ControladorExcepciones)
+            {
+                throw;
+            }
+            catch (DatosExcepciones ex)
+            {
+                string detalleSql = ex.InnerException != null ? " " + ex.InnerException.Message : string.Empty;
+                throw new ControladorExcepciones("No fue posible eliminar la factura." + detalleSql, ex);
+            }
+            catch (Exception ex)
+            {
+                throw new ControladorExcepciones("Error inesperado al eliminar la factura.", ex);
+            }
+        }
     }
 }
 

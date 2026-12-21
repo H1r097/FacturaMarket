@@ -61,35 +61,28 @@ namespace ProyectoFacturaMarket.Reportes
                     textoPeriodo = "Mensual (" + inicio.ToString("MMMM yyyy", CultureInfo.CurrentCulture) + ")";
                 }
 
-                List<Usuario> usuarios = usuarioLN.ListarUsuarios();
-                List<Factura> facturasPeriodo = facturaLN.ListarFacturas()
-                    .Where(f => f.FechaFactura >= inicio && f.FechaFactura < finExclusivo)
+                List<Usuario> empleados = usuarioLN.ListarUsuarios()
+                    .Where(u =>
+                        string.Equals(u.Rol, "Administrador", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(u.Rol, "Cajero", StringComparison.OrdinalIgnoreCase))
                     .ToList();
 
-                Dictionary<int, Usuario> mapaUsuarios = usuarios.ToDictionary(u => u.IDUsuario);
-                HashSet<int> idsInvolucrados = new HashSet<int>(
-                    usuarios.Where(u =>
-                            string.Equals(u.Rol, "Administrador", StringComparison.OrdinalIgnoreCase) ||
-                            string.Equals(u.Rol, "Cajero", StringComparison.OrdinalIgnoreCase))
-                        .Select(u => u.IDUsuario));
+                HashSet<int> idsEmpleados = new HashSet<int>(empleados.Select(u => u.IDUsuario));
 
-                foreach (Factura f in facturasPeriodo)
-                    idsInvolucrados.Add(f.IdUsuario);
+                // Excluir compras realizadas por usuarios con rol Cliente (ej. tienda Web)
+                List<Factura> facturasPeriodo = facturaLN.ListarFacturas()
+                    .Where(f => f.FechaFactura >= inicio && f.FechaFactura < finExclusivo && idsEmpleados.Contains(f.IdUsuario))
+                    .ToList();
 
                 string filtro = textBox1.Text.Trim();
                 List<VentaEmpleadoFila> filas = new List<VentaEmpleadoFila>();
 
-                foreach (int idUsuario in idsInvolucrados)
+                foreach (Usuario usr in empleados)
                 {
-                    List<Factura> ventasUsuario = facturasPeriodo.Where(f => f.IdUsuario == idUsuario).ToList();
-                    Usuario usr = mapaUsuarios.ContainsKey(idUsuario) ? mapaUsuarios[idUsuario] : null;
-                    Factura muestra = ventasUsuario.FirstOrDefault();
-
-                    string nombre = usr != null
-                        ? usr.NombreUsuario
-                        : (muestra != null && muestra.Usuario != null ? muestra.Usuario.NombreUsuario : "Usuario #" + idUsuario);
-                    string username = usr != null ? usr.Username : "-";
-                    string rol = usr != null ? usr.Rol : "-";
+                    List<Factura> ventasUsuario = facturasPeriodo.Where(f => f.IdUsuario == usr.IDUsuario).ToList();
+                    string nombre = usr.NombreUsuario ?? string.Empty;
+                    string username = usr.Username ?? "-";
+                    string rol = usr.Rol ?? "-";
 
                     if (!string.IsNullOrEmpty(filtro) &&
                         nombre.IndexOf(filtro, StringComparison.CurrentCultureIgnoreCase) < 0 &&
@@ -101,7 +94,7 @@ namespace ProyectoFacturaMarket.Reportes
 
                     filas.Add(new VentaEmpleadoFila
                     {
-                        IDUsuario = idUsuario,
+                        IDUsuario = usr.IDUsuario,
                         NombreUsuario = nombre,
                         Username = username,
                         Rol = rol,

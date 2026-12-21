@@ -22,14 +22,13 @@ namespace ProyectoFacturaMarket.Facturacion
         private List<Producto> productos = new List<Producto>();
         private Cliente clienteActual;
         private Producto productoSeleccionado;
-        private Factura ultimaFacturaEmitida;
         private bool actualizandoCliente;
 
         public frmFacturacion()
         {
             InitializeComponent();
-            colProdPrecio.DefaultCellStyle.Format = "N2";
             colProdStock.DefaultCellStyle.Format = "N0";
+            colProdPrecio.DefaultCellStyle.Format = "N2";
             colDetCantidad.DefaultCellStyle.Format = "N0";
             colDetPrecio.DefaultCellStyle.Format = "N2";
             colDetSubtotal.DefaultCellStyle.Format = "N2";
@@ -197,8 +196,8 @@ namespace ProyectoFacturaMarket.Facturacion
                     Producto = p,
                     NombreProducto = p.NombreProducto,
                     NombreCategoria = p.Categoria == null ? string.Empty : p.Categoria.NombreCategoria,
-                    PrecioVenta = p.PrecioVenta,
-                    StockActual = p.StockActual
+                    StockActual = p.StockActual,
+                    PrecioVenta = p.PrecioVenta
                 })
                 .ToList();
 
@@ -263,8 +262,7 @@ namespace ProyectoFacturaMarket.Facturacion
                 Producto = d.Descripcion,
                 Cantidad = d.Cantidad,
                 PrecioUnitario = d.PrecioUnitario,
-                SubtotalLinea = d.SubtotalLinea,
-                Impuesto = d.AplicaIva ? "15%" : "0%"
+                SubtotalLinea = d.SubtotalLinea
             }).ToList();
         }
 
@@ -383,7 +381,7 @@ namespace ProyectoFacturaMarket.Facturacion
             CalcularTotales();
         }
 
-        private void btnGuardarFactura_Click(object sender, EventArgs e)
+        private void btnImprimirFactura_Click(object sender, EventArgs e)
         {
             decimal descuento = 0m;
             if (!string.IsNullOrWhiteSpace(txtDescuento.Text) &&
@@ -411,11 +409,23 @@ namespace ProyectoFacturaMarket.Facturacion
                     Detalles = new List<DetalleFactura>(detalles)
                 };
 
+                // 1. Registrar factura y descontar stock de forma transaccional
                 facturaLN.RegistrarFactura(factura, factura.Detalles);
-                ultimaFacturaEmitida = factura;
 
-                MessageBox.Show("La factura " + factura.NumeroFactura + " se registró correctamente.",
+                // 2. Generar y abrir el comprobante PDF inmediatamente
+                try
+                {
+                    FacturaPdfHelper.GenerarYAbrir(factura, factura.Detalles);
+                }
+                catch (Exception exPdf)
+                {
+                    MessageBox.Show("La factura " + factura.NumeroFactura + " se registró correctamente, pero no se pudo abrir el PDF automáticamente:\r\n" + exPdf.Message,
+                        "Factura registrada", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+
+                MessageBox.Show("La factura " + factura.NumeroFactura + " se registró e imprimió correctamente.",
                     "Venta registrada", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
                 btnLimpiar_Click(this, EventArgs.Empty);
             }
             catch (ControladorExcepciones ex)
@@ -424,26 +434,7 @@ namespace ProyectoFacturaMarket.Facturacion
             }
             catch (Exception ex)
             {
-                MostrarError("registrar la factura", ex);
-            }
-        }
-
-        private void btnImprimirPdf_Click(object sender, EventArgs e)
-        {
-            if (ultimaFacturaEmitida == null)
-            {
-                MessageBox.Show("Primero registre una factura para generar su comprobante PDF, o consulte el Historial de Facturas.",
-                    "Imprimir PDF", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            try
-            {
-                FacturaPdfHelper.GenerarYAbrir(ultimaFacturaEmitida, ultimaFacturaEmitida.Detalles);
-            }
-            catch (Exception ex)
-            {
-                MostrarError("generar el comprobante PDF", ex);
+                MostrarError("registrar e imprimir la factura", ex);
             }
         }
 
@@ -458,8 +449,8 @@ namespace ProyectoFacturaMarket.Facturacion
             public Producto Producto { get; set; }
             public string NombreProducto { get; set; }
             public string NombreCategoria { get; set; }
-            public decimal PrecioVenta { get; set; }
             public int StockActual { get; set; }
+            public decimal PrecioVenta { get; set; }
         }
 
         private sealed class DetalleFila
@@ -469,8 +460,6 @@ namespace ProyectoFacturaMarket.Facturacion
             public int Cantidad { get; set; }
             public decimal PrecioUnitario { get; set; }
             public decimal SubtotalLinea { get; set; }
-            public string Impuesto { get; set; }
         }
     }
 }
-

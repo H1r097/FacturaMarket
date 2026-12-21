@@ -47,8 +47,36 @@ namespace ProyectoFacturaMarket.Facturacion
 
         private void toolStripButton1_Click(object sender, EventArgs e)
         {
+            AbrirDetalleClienteSeleccionado();
+        }
+
+        private void toolStripButton2_Click(object sender, EventArgs e)
+        {
             ListarClientes(textBox1.Text.Trim());
+        }
+
+        private void dataGridView1_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0)
+                AbrirDetalleClienteSeleccionado();
+        }
+
+        private void AbrirDetalleClienteSeleccionado()
+        {
+            if (dataGridView1.CurrentRow == null)
+            {
+                MessageBox.Show("Seleccione un cliente para consultar sus compras.", "Consulta de Clientes", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            Cliente seleccionado = dataGridView1.CurrentRow.DataBoundItem as Cliente;
+            if (seleccionado == null)
+                return;
+
+            using (frmDetalleCliente frm = new frmDetalleCliente(seleccionado))
+            {
+                frm.ShowDialog(this);
+            }
         }
     }
 }
-
