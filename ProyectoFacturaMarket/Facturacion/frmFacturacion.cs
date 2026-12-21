@@ -27,6 +27,8 @@ namespace ProyectoFacturaMarket.Facturacion
         public frmFacturacion()
         {
             InitializeComponent();
+            dgvProductos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvDetalle.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             colProdStock.DefaultCellStyle.Format = "N0";
             colProdPrecio.DefaultCellStyle.Format = "N2";
             colDetCantidad.DefaultCellStyle.Format = "N0";

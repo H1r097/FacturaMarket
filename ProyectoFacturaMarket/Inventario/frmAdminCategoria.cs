@@ -14,6 +14,7 @@ namespace ProyectoFacturaMarket.Inventario
         public frmAdminCategoria()
         {
             InitializeComponent();
+            dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         }
 
         private void frmAdminCategoria_Load(object sender, EventArgs e)

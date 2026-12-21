@@ -17,6 +17,7 @@ namespace ProyectoFacturaMarket.Facturacion
         public frmHistorialFacturas()
         {
             InitializeComponent();
+            dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             colFecha.DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
             colSubtotal.DefaultCellStyle.Format = "N2";
             colDescuento.DefaultCellStyle.Format = "N2";

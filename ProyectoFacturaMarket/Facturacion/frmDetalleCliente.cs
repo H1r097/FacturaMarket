@@ -19,6 +19,7 @@ namespace ProyectoFacturaMarket.Facturacion
         public frmDetalleCliente()
         {
             InitializeComponent();
+            dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         }
 
         public frmDetalleCliente(Cliente clienteSeleccionado) : this()

@@ -18,6 +18,7 @@ namespace ProyectoFacturaMarket.Reportes
         public frmReporteClientes()
         {
             InitializeComponent();
+            dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             colComprasMes.DefaultCellStyle.Format = "N0";
             colComprasTotales.DefaultCellStyle.Format = "N0";
             colTotalComprado.DefaultCellStyle.Format = "N2";

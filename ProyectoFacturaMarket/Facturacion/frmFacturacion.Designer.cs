@@ -197,9 +197,9 @@ namespace ProyectoFacturaMarket.Facturacion
             // btnBuscarCliente
             // 
             this.btnBuscarCliente.Image = ((System.Drawing.Image)(resources.GetObject("btnBuscarCliente.Image")));
-            this.btnBuscarCliente.Location = new System.Drawing.Point(366, 92);
+            this.btnBuscarCliente.Location = new System.Drawing.Point(366, 90);
             this.btnBuscarCliente.Name = "btnBuscarCliente";
-            this.btnBuscarCliente.Size = new System.Drawing.Size(168, 38);
+            this.btnBuscarCliente.Size = new System.Drawing.Size(168, 42);
             this.btnBuscarCliente.TabIndex = 8;
             this.btnBuscarCliente.Text = "  Buscar";
             this.btnBuscarCliente.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
@@ -269,55 +269,29 @@ namespace ProyectoFacturaMarket.Facturacion
             // 
             // grpAcciones
             // 
-            this.grpAcciones.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.grpAcciones.Controls.Add(this.btnLimpiar);
-            this.grpAcciones.Controls.Add(this.btnQuitar);
             this.grpAcciones.Controls.Add(this.btnImprimirFactura);
             this.grpAcciones.Location = new System.Drawing.Point(920, 44);
             this.grpAcciones.Name = "grpAcciones";
-            this.grpAcciones.Size = new System.Drawing.Size(344, 144);
+            this.grpAcciones.Size = new System.Drawing.Size(240, 144);
             this.grpAcciones.TabIndex = 4;
             this.grpAcciones.TabStop = false;
             this.grpAcciones.Text = "Acciones";
             // 
             // btnImprimirFactura
             // 
-            this.btnImprimirFactura.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnImprimirFactura.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnImprimirFactura.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnImprimirFactura.Image = ((System.Drawing.Image)(resources.GetObject("btnImprimirFactura.Image")));
-            this.btnImprimirFactura.Location = new System.Drawing.Point(14, 24);
+            this.btnImprimirFactura.ImageAlign = System.Drawing.ContentAlignment.TopCenter;
+            this.btnImprimirFactura.Location = new System.Drawing.Point(22, 28);
             this.btnImprimirFactura.Name = "btnImprimirFactura";
-            this.btnImprimirFactura.Size = new System.Drawing.Size(316, 52);
+            this.btnImprimirFactura.Padding = new System.Windows.Forms.Padding(4, 6, 4, 5);
+            this.btnImprimirFactura.Size = new System.Drawing.Size(196, 102);
             this.btnImprimirFactura.TabIndex = 0;
-            this.btnImprimirFactura.Text = "  Imprimir Factura";
-            this.btnImprimirFactura.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btnImprimirFactura.Text = "Imprimir Factura";
+            this.btnImprimirFactura.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
+            this.btnImprimirFactura.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
             this.btnImprimirFactura.UseVisualStyleBackColor = true;
             this.btnImprimirFactura.Click += new System.EventHandler(this.btnImprimirFactura_Click);
-            // 
-            // btnQuitar
-            // 
-            this.btnQuitar.Image = ((System.Drawing.Image)(resources.GetObject("btnQuitar.Image")));
-            this.btnQuitar.Location = new System.Drawing.Point(14, 86);
-            this.btnQuitar.Name = "btnQuitar";
-            this.btnQuitar.Size = new System.Drawing.Size(166, 44);
-            this.btnQuitar.TabIndex = 1;
-            this.btnQuitar.Text = " Quitar Producto";
-            this.btnQuitar.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            this.btnQuitar.UseVisualStyleBackColor = true;
-            this.btnQuitar.Click += new System.EventHandler(this.btnQuitar_Click);
-            // 
-            // btnLimpiar
-            // 
-            this.btnLimpiar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnLimpiar.Image = ((System.Drawing.Image)(resources.GetObject("btnLimpiar.Image")));
-            this.btnLimpiar.Location = new System.Drawing.Point(188, 86);
-            this.btnLimpiar.Name = "btnLimpiar";
-            this.btnLimpiar.Size = new System.Drawing.Size(142, 44);
-            this.btnLimpiar.TabIndex = 2;
-            this.btnLimpiar.Text = "  Limpiar";
-            this.btnLimpiar.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            this.btnLimpiar.UseVisualStyleBackColor = true;
-            this.btnLimpiar.Click += new System.EventHandler(this.btnLimpiar_Click);
             // 
             // tableLayoutPanel1
             // 
@@ -337,6 +311,8 @@ namespace ProyectoFacturaMarket.Facturacion
             // 
             // grpProductos
             // 
+            this.grpProductos.Controls.Add(this.btnLimpiar);
+            this.grpProductos.Controls.Add(this.btnQuitar);
             this.grpProductos.Controls.Add(this.btnAgregar);
             this.grpProductos.Controls.Add(this.txtPrecioUnitario);
             this.grpProductos.Controls.Add(this.lblPrecio);
@@ -369,7 +345,7 @@ namespace ProyectoFacturaMarket.Facturacion
             this.txtBuscarProducto.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.txtBuscarProducto.Location = new System.Drawing.Point(96, 27);
             this.txtBuscarProducto.Name = "txtBuscarProducto";
-            this.txtBuscarProducto.Size = new System.Drawing.Size(724, 26);
+            this.txtBuscarProducto.Size = new System.Drawing.Size(656, 26);
             this.txtBuscarProducto.TabIndex = 1;
             this.txtBuscarProducto.TextChanged += new System.EventHandler(this.txtBuscarProducto_TextChanged);
             // 
@@ -377,9 +353,9 @@ namespace ProyectoFacturaMarket.Facturacion
             // 
             this.btnBuscarProducto.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnBuscarProducto.Image = ((System.Drawing.Image)(resources.GetObject("btnBuscarProducto.Image")));
-            this.btnBuscarProducto.Location = new System.Drawing.Point(832, 22);
+            this.btnBuscarProducto.Location = new System.Drawing.Point(764, 21);
             this.btnBuscarProducto.Name = "btnBuscarProducto";
-            this.btnBuscarProducto.Size = new System.Drawing.Size(124, 34);
+            this.btnBuscarProducto.Size = new System.Drawing.Size(132, 38);
             this.btnBuscarProducto.TabIndex = 2;
             this.btnBuscarProducto.Text = "  Buscar";
             this.btnBuscarProducto.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
@@ -392,21 +368,20 @@ namespace ProyectoFacturaMarket.Facturacion
             this.dgvProductos.AllowUserToDeleteRows = false;
             this.dgvProductos.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvProductos.AutoGenerateColumns = false;
-            this.dgvProductos.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvProductos.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvProductos.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colProdNombre,
             this.colProdCategoria,
             this.colProdStock,
             this.colProdPrecio});
-            this.dgvProductos.Location = new System.Drawing.Point(16, 62);
+            this.dgvProductos.Location = new System.Drawing.Point(16, 64);
             this.dgvProductos.MultiSelect = false;
             this.dgvProductos.Name = "dgvProductos";
             this.dgvProductos.ReadOnly = true;
             this.dgvProductos.RowHeadersWidth = 40;
             this.dgvProductos.RowTemplate.Height = 28;
             this.dgvProductos.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvProductos.Size = new System.Drawing.Size(940, 179);
+            this.dgvProductos.Size = new System.Drawing.Size(880, 177);
             this.dgvProductos.TabIndex = 3;
             this.dgvProductos.SelectionChanged += new System.EventHandler(this.dgvProductos_SelectionChanged);
             // 
@@ -450,7 +425,7 @@ namespace ProyectoFacturaMarket.Facturacion
             // 
             this.lblCantidad.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblCantidad.AutoSize = true;
-            this.lblCantidad.Location = new System.Drawing.Point(976, 68);
+            this.lblCantidad.Location = new System.Drawing.Point(912, 58);
             this.lblCantidad.Name = "lblCantidad";
             this.lblCantidad.Size = new System.Drawing.Size(76, 20);
             this.lblCantidad.TabIndex = 4;
@@ -459,11 +434,11 @@ namespace ProyectoFacturaMarket.Facturacion
             // numCantidad
             // 
             this.numCantidad.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.numCantidad.Location = new System.Drawing.Point(1072, 65);
+            this.numCantidad.Location = new System.Drawing.Point(1010, 55);
             this.numCantidad.Maximum = new decimal(new int[] { 1000000, 0, 0, 0 });
             this.numCantidad.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             this.numCantidad.Name = "numCantidad";
-            this.numCantidad.Size = new System.Drawing.Size(156, 26);
+            this.numCantidad.Size = new System.Drawing.Size(222, 26);
             this.numCantidad.TabIndex = 5;
             this.numCantidad.Value = new decimal(new int[] { 1, 0, 0, 0 });
             // 
@@ -471,7 +446,7 @@ namespace ProyectoFacturaMarket.Facturacion
             // 
             this.lblPrecio.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblPrecio.AutoSize = true;
-            this.lblPrecio.Location = new System.Drawing.Point(976, 108);
+            this.lblPrecio.Location = new System.Drawing.Point(912, 94);
             this.lblPrecio.Name = "lblPrecio";
             this.lblPrecio.Size = new System.Drawing.Size(77, 20);
             this.lblPrecio.TabIndex = 6;
@@ -480,26 +455,60 @@ namespace ProyectoFacturaMarket.Facturacion
             // txtPrecioUnitario
             // 
             this.txtPrecioUnitario.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtPrecioUnitario.Location = new System.Drawing.Point(1072, 105);
+            this.txtPrecioUnitario.Location = new System.Drawing.Point(1010, 91);
             this.txtPrecioUnitario.Name = "txtPrecioUnitario";
             this.txtPrecioUnitario.ReadOnly = true;
-            this.txtPrecioUnitario.Size = new System.Drawing.Size(156, 26);
+            this.txtPrecioUnitario.Size = new System.Drawing.Size(222, 26);
             this.txtPrecioUnitario.TabIndex = 7;
             this.txtPrecioUnitario.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             // 
             // btnAgregar
             // 
             this.btnAgregar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnAgregar.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnAgregar.Image = ((System.Drawing.Image)(resources.GetObject("btnAgregar.Image")));
-            this.btnAgregar.Location = new System.Drawing.Point(976, 152);
+            this.btnAgregar.ImageAlign = System.Drawing.ContentAlignment.TopCenter;
+            this.btnAgregar.Location = new System.Drawing.Point(910, 134);
             this.btnAgregar.Name = "btnAgregar";
-            this.btnAgregar.Size = new System.Drawing.Size(252, 48);
+            this.btnAgregar.Padding = new System.Windows.Forms.Padding(2, 6, 2, 4);
+            this.btnAgregar.Size = new System.Drawing.Size(104, 96);
             this.btnAgregar.TabIndex = 8;
-            this.btnAgregar.Text = "  Agregar al Carrito";
-            this.btnAgregar.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btnAgregar.Text = "Agregar";
+            this.btnAgregar.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
+            this.btnAgregar.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
             this.btnAgregar.UseVisualStyleBackColor = true;
             this.btnAgregar.Click += new System.EventHandler(this.btnAgregar_Click);
+            // 
+            // btnQuitar
+            // 
+            this.btnQuitar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnQuitar.Image = ((System.Drawing.Image)(resources.GetObject("btnQuitar.Image")));
+            this.btnQuitar.ImageAlign = System.Drawing.ContentAlignment.TopCenter;
+            this.btnQuitar.Location = new System.Drawing.Point(1020, 134);
+            this.btnQuitar.Name = "btnQuitar";
+            this.btnQuitar.Padding = new System.Windows.Forms.Padding(2, 6, 2, 4);
+            this.btnQuitar.Size = new System.Drawing.Size(104, 96);
+            this.btnQuitar.TabIndex = 9;
+            this.btnQuitar.Text = "Quitar";
+            this.btnQuitar.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
+            this.btnQuitar.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+            this.btnQuitar.UseVisualStyleBackColor = true;
+            this.btnQuitar.Click += new System.EventHandler(this.btnQuitar_Click);
+            // 
+            // btnLimpiar
+            // 
+            this.btnLimpiar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnLimpiar.Image = ((System.Drawing.Image)(resources.GetObject("btnLimpiar.Image")));
+            this.btnLimpiar.ImageAlign = System.Drawing.ContentAlignment.TopCenter;
+            this.btnLimpiar.Location = new System.Drawing.Point(1130, 134);
+            this.btnLimpiar.Name = "btnLimpiar";
+            this.btnLimpiar.Padding = new System.Windows.Forms.Padding(2, 6, 2, 4);
+            this.btnLimpiar.Size = new System.Drawing.Size(104, 96);
+            this.btnLimpiar.TabIndex = 10;
+            this.btnLimpiar.Text = "Limpiar";
+            this.btnLimpiar.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
+            this.btnLimpiar.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+            this.btnLimpiar.UseVisualStyleBackColor = true;
+            this.btnLimpiar.Click += new System.EventHandler(this.btnLimpiar_Click);
             // 
             // grpDetalle
             // 
@@ -528,7 +537,6 @@ namespace ProyectoFacturaMarket.Facturacion
             this.dgvDetalle.AllowUserToDeleteRows = false;
             this.dgvDetalle.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvDetalle.AutoGenerateColumns = false;
-            this.dgvDetalle.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvDetalle.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvDetalle.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colDetId,
@@ -543,7 +551,7 @@ namespace ProyectoFacturaMarket.Facturacion
             this.dgvDetalle.RowHeadersWidth = 40;
             this.dgvDetalle.RowTemplate.Height = 28;
             this.dgvDetalle.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvDetalle.Size = new System.Drawing.Size(940, 212);
+            this.dgvDetalle.Size = new System.Drawing.Size(880, 212);
             this.dgvDetalle.TabIndex = 0;
             // 
             // colDetId
@@ -595,7 +603,7 @@ namespace ProyectoFacturaMarket.Facturacion
             this.chkDescuentoFrecuente.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.chkDescuentoFrecuente.AutoSize = true;
             this.chkDescuentoFrecuente.ForeColor = System.Drawing.Color.DarkGreen;
-            this.chkDescuentoFrecuente.Location = new System.Drawing.Point(976, 28);
+            this.chkDescuentoFrecuente.Location = new System.Drawing.Point(912, 28);
             this.chkDescuentoFrecuente.Name = "chkDescuentoFrecuente";
             this.chkDescuentoFrecuente.Size = new System.Drawing.Size(220, 24);
             this.chkDescuentoFrecuente.TabIndex = 1;
@@ -608,7 +616,7 @@ namespace ProyectoFacturaMarket.Facturacion
             // 
             this.lblSubtotal.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblSubtotal.AutoSize = true;
-            this.lblSubtotal.Location = new System.Drawing.Point(976, 62);
+            this.lblSubtotal.Location = new System.Drawing.Point(912, 62);
             this.lblSubtotal.Name = "lblSubtotal";
             this.lblSubtotal.Size = new System.Drawing.Size(75, 20);
             this.lblSubtotal.TabIndex = 2;
@@ -617,10 +625,10 @@ namespace ProyectoFacturaMarket.Facturacion
             // txtSubtotal
             // 
             this.txtSubtotal.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtSubtotal.Location = new System.Drawing.Point(1072, 59);
+            this.txtSubtotal.Location = new System.Drawing.Point(1010, 59);
             this.txtSubtotal.Name = "txtSubtotal";
             this.txtSubtotal.ReadOnly = true;
-            this.txtSubtotal.Size = new System.Drawing.Size(156, 26);
+            this.txtSubtotal.Size = new System.Drawing.Size(222, 26);
             this.txtSubtotal.TabIndex = 3;
             this.txtSubtotal.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             // 
@@ -628,7 +636,7 @@ namespace ProyectoFacturaMarket.Facturacion
             // 
             this.lblDescuento.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblDescuento.AutoSize = true;
-            this.lblDescuento.Location = new System.Drawing.Point(976, 100);
+            this.lblDescuento.Location = new System.Drawing.Point(912, 100);
             this.lblDescuento.Name = "lblDescuento";
             this.lblDescuento.Size = new System.Drawing.Size(89, 20);
             this.lblDescuento.TabIndex = 4;
@@ -637,9 +645,9 @@ namespace ProyectoFacturaMarket.Facturacion
             // txtDescuento
             // 
             this.txtDescuento.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtDescuento.Location = new System.Drawing.Point(1072, 97);
+            this.txtDescuento.Location = new System.Drawing.Point(1010, 97);
             this.txtDescuento.Name = "txtDescuento";
-            this.txtDescuento.Size = new System.Drawing.Size(156, 26);
+            this.txtDescuento.Size = new System.Drawing.Size(222, 26);
             this.txtDescuento.TabIndex = 5;
             this.txtDescuento.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             this.txtDescuento.TextChanged += new System.EventHandler(this.txtDescuento_TextChanged);
@@ -648,7 +656,7 @@ namespace ProyectoFacturaMarket.Facturacion
             // 
             this.lblIva.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblIva.AutoSize = true;
-            this.lblIva.Location = new System.Drawing.Point(976, 138);
+            this.lblIva.Location = new System.Drawing.Point(912, 138);
             this.lblIva.Name = "lblIva";
             this.lblIva.Size = new System.Drawing.Size(76, 20);
             this.lblIva.TabIndex = 6;
@@ -657,10 +665,10 @@ namespace ProyectoFacturaMarket.Facturacion
             // txtIva
             // 
             this.txtIva.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtIva.Location = new System.Drawing.Point(1072, 135);
+            this.txtIva.Location = new System.Drawing.Point(1010, 135);
             this.txtIva.Name = "txtIva";
             this.txtIva.ReadOnly = true;
-            this.txtIva.Size = new System.Drawing.Size(156, 26);
+            this.txtIva.Size = new System.Drawing.Size(222, 26);
             this.txtIva.TabIndex = 7;
             this.txtIva.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             // 
@@ -669,7 +677,7 @@ namespace ProyectoFacturaMarket.Facturacion
             this.lblTotal.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblTotal.AutoSize = true;
             this.lblTotal.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTotal.Location = new System.Drawing.Point(976, 178);
+            this.lblTotal.Location = new System.Drawing.Point(912, 178);
             this.lblTotal.Name = "lblTotal";
             this.lblTotal.Size = new System.Drawing.Size(64, 22);
             this.lblTotal.TabIndex = 8;
@@ -679,10 +687,10 @@ namespace ProyectoFacturaMarket.Facturacion
             // 
             this.txtTotal.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.txtTotal.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtTotal.Location = new System.Drawing.Point(1072, 175);
+            this.txtTotal.Location = new System.Drawing.Point(1010, 175);
             this.txtTotal.Name = "txtTotal";
             this.txtTotal.ReadOnly = true;
-            this.txtTotal.Size = new System.Drawing.Size(156, 28);
+            this.txtTotal.Size = new System.Drawing.Size(222, 28);
             this.txtTotal.TabIndex = 9;
             this.txtTotal.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             // 

@@ -14,6 +14,7 @@ namespace ProyectoFacturaMarket.Inventario
         public frmAdminProducto()
         {
             InitializeComponent();
+            dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             colPrecioCosto.DefaultCellStyle.Format = "N2";
             colPrecioVenta.DefaultCellStyle.Format = "N2";
             colStockActual.DefaultCellStyle.Format = "N0";

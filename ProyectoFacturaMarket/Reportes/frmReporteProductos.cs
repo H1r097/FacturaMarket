@@ -18,6 +18,7 @@ namespace ProyectoFacturaMarket.Reportes
         public frmReporteProductos()
         {
             InitializeComponent();
+            dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             colPrecioCosto.DefaultCellStyle.Format = "N2";
             colPrecioVenta.DefaultCellStyle.Format = "N2";
             colStockActual.DefaultCellStyle.Format = "N0";

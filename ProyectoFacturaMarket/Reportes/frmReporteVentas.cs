@@ -20,6 +20,7 @@ namespace ProyectoFacturaMarket.Reportes
         public frmReporteVentas()
         {
             InitializeComponent();
+            dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             colFacturas.DefaultCellStyle.Format = "N0";
             colSubtotal.DefaultCellStyle.Format = "N2";
             colIva.DefaultCellStyle.Format = "N2";

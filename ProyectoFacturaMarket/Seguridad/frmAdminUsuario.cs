@@ -3,6 +3,7 @@ using Controlador.Seguridad;
 using Entidades.Seguridad;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace ProyectoFacturaMarket.Seguridad
@@ -14,6 +15,7 @@ namespace ProyectoFacturaMarket.Seguridad
         public frmAdminUsuario()
         {
             InitializeComponent();
+            dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         }
 
         private void frmAdminUsuario_Load(object sender, EventArgs e)
@@ -25,7 +27,12 @@ namespace ProyectoFacturaMarket.Seguridad
         {
             try
             {
-                List<Usuario> lista = usuarioLN.ListarUsuarios(filtro);
+                // Mostrar unicamente personal de tienda (Administrador y Cajero), excluyendo rol Cliente
+                List<Usuario> lista = usuarioLN.ListarUsuarios(filtro)
+                    .Where(u =>
+                        string.Equals(u.Rol, "Administrador", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(u.Rol, "Cajero", StringComparison.OrdinalIgnoreCase))
+                    .ToList();
                 dataGridView1.DataSource = null;
                 dataGridView1.DataSource = lista;
                 dataGridView1.ClearSelection();

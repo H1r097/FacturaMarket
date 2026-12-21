@@ -127,8 +127,7 @@ namespace ProyectoFacturaMarket.Seguridad
             this.cmbRol.FormattingEnabled = true;
             this.cmbRol.Items.AddRange(new object[] {
             "Administrador",
-            "Cajero",
-            "Cliente"});
+            "Cajero"});
             this.cmbRol.Location = new System.Drawing.Point(180, 237);
             this.cmbRol.Name = "cmbRol";
             this.cmbRol.Size = new System.Drawing.Size(220, 28);
