@@ -12,6 +12,7 @@ namespace Entidades.ClasesPersonalizadas
         public int StockMinimo { get; set; }
         public bool AplicaIva { get; set; }
         public string EstadoStock { get; set; }
+        public string ImagenUrl { get; set; }
         public string TarifaIva => AplicaIva ? "15%" : "0%";
     }
 }

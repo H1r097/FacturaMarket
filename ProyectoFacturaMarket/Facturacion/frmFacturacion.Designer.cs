@@ -61,6 +61,7 @@ namespace ProyectoFacturaMarket.Facturacion
             this.colDetPrecio = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colDetSubtotal = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.chkDescuentoFrecuente = new System.Windows.Forms.CheckBox();
+            this.lblInfoFrecuente = new System.Windows.Forms.Label();
             this.lblSubtotal = new System.Windows.Forms.Label();
             this.txtSubtotal = new System.Windows.Forms.TextBox();
             this.lblDescuento = new System.Windows.Forms.Label();
@@ -266,6 +267,7 @@ namespace ProyectoFacturaMarket.Facturacion
             this.dtpFecha.Name = "dtpFecha";
             this.dtpFecha.Size = new System.Drawing.Size(144, 26);
             this.dtpFecha.TabIndex = 1;
+            this.dtpFecha.ValueChanged += new System.EventHandler(this.dtpFecha_ValueChanged);
             // 
             // grpAcciones
             // 
@@ -520,6 +522,7 @@ namespace ProyectoFacturaMarket.Facturacion
             this.grpDetalle.Controls.Add(this.lblDescuento);
             this.grpDetalle.Controls.Add(this.txtSubtotal);
             this.grpDetalle.Controls.Add(this.lblSubtotal);
+            this.grpDetalle.Controls.Add(this.lblInfoFrecuente);
             this.grpDetalle.Controls.Add(this.chkDescuentoFrecuente);
             this.grpDetalle.Controls.Add(this.dgvDetalle);
             this.grpDetalle.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -602,53 +605,67 @@ namespace ProyectoFacturaMarket.Facturacion
             // 
             this.chkDescuentoFrecuente.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.chkDescuentoFrecuente.AutoSize = true;
+            this.chkDescuentoFrecuente.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.chkDescuentoFrecuente.ForeColor = System.Drawing.Color.DarkGreen;
-            this.chkDescuentoFrecuente.Location = new System.Drawing.Point(912, 28);
+            this.chkDescuentoFrecuente.Location = new System.Drawing.Point(912, 22);
             this.chkDescuentoFrecuente.Name = "chkDescuentoFrecuente";
-            this.chkDescuentoFrecuente.Size = new System.Drawing.Size(220, 24);
+            this.chkDescuentoFrecuente.Size = new System.Drawing.Size(260, 22);
             this.chkDescuentoFrecuente.TabIndex = 1;
-            this.chkDescuentoFrecuente.Text = "Descuento cliente frecuente";
+            this.chkDescuentoFrecuente.Text = "Aplicar descuento frecuente (3%)";
             this.chkDescuentoFrecuente.UseVisualStyleBackColor = true;
             this.chkDescuentoFrecuente.Visible = false;
             this.chkDescuentoFrecuente.CheckedChanged += new System.EventHandler(this.chkDescuentoFrecuente_CheckedChanged);
+            // 
+            // lblInfoFrecuente
+            // 
+            this.lblInfoFrecuente.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblInfoFrecuente.AutoSize = true;
+            this.lblInfoFrecuente.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblInfoFrecuente.ForeColor = System.Drawing.Color.DarkGreen;
+            this.lblInfoFrecuente.Location = new System.Drawing.Point(932, 46);
+            this.lblInfoFrecuente.Name = "lblInfoFrecuente";
+            this.lblInfoFrecuente.Size = new System.Drawing.Size(180, 17);
+            this.lblInfoFrecuente.TabIndex = 2;
+            this.lblInfoFrecuente.Text = "Compra #3 del mes · Ahorro: -$0.00";
+            this.lblInfoFrecuente.Visible = false;
             // 
             // lblSubtotal
             // 
             this.lblSubtotal.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblSubtotal.AutoSize = true;
-            this.lblSubtotal.Location = new System.Drawing.Point(912, 62);
+            this.lblSubtotal.Location = new System.Drawing.Point(912, 74);
             this.lblSubtotal.Name = "lblSubtotal";
             this.lblSubtotal.Size = new System.Drawing.Size(75, 20);
-            this.lblSubtotal.TabIndex = 2;
+            this.lblSubtotal.TabIndex = 3;
             this.lblSubtotal.Text = "Subtotal:";
             // 
             // txtSubtotal
             // 
             this.txtSubtotal.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtSubtotal.Location = new System.Drawing.Point(1010, 59);
+            this.txtSubtotal.Location = new System.Drawing.Point(1010, 71);
             this.txtSubtotal.Name = "txtSubtotal";
             this.txtSubtotal.ReadOnly = true;
             this.txtSubtotal.Size = new System.Drawing.Size(222, 26);
-            this.txtSubtotal.TabIndex = 3;
+            this.txtSubtotal.TabIndex = 4;
             this.txtSubtotal.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             // 
             // lblDescuento
             // 
             this.lblDescuento.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblDescuento.AutoSize = true;
-            this.lblDescuento.Location = new System.Drawing.Point(912, 100);
+            this.lblDescuento.Location = new System.Drawing.Point(912, 110);
             this.lblDescuento.Name = "lblDescuento";
             this.lblDescuento.Size = new System.Drawing.Size(89, 20);
-            this.lblDescuento.TabIndex = 4;
+            this.lblDescuento.TabIndex = 5;
             this.lblDescuento.Text = "Descuento:";
             // 
             // txtDescuento
             // 
             this.txtDescuento.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtDescuento.Location = new System.Drawing.Point(1010, 97);
+            this.txtDescuento.Location = new System.Drawing.Point(1010, 107);
             this.txtDescuento.Name = "txtDescuento";
             this.txtDescuento.Size = new System.Drawing.Size(222, 26);
-            this.txtDescuento.TabIndex = 5;
+            this.txtDescuento.TabIndex = 6;
             this.txtDescuento.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             this.txtDescuento.TextChanged += new System.EventHandler(this.txtDescuento_TextChanged);
             // 
@@ -656,20 +673,20 @@ namespace ProyectoFacturaMarket.Facturacion
             // 
             this.lblIva.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblIva.AutoSize = true;
-            this.lblIva.Location = new System.Drawing.Point(912, 138);
+            this.lblIva.Location = new System.Drawing.Point(912, 146);
             this.lblIva.Name = "lblIva";
             this.lblIva.Size = new System.Drawing.Size(76, 20);
-            this.lblIva.TabIndex = 6;
+            this.lblIva.TabIndex = 7;
             this.lblIva.Text = "IVA 15%:";
             // 
             // txtIva
             // 
             this.txtIva.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtIva.Location = new System.Drawing.Point(1010, 135);
+            this.txtIva.Location = new System.Drawing.Point(1010, 143);
             this.txtIva.Name = "txtIva";
             this.txtIva.ReadOnly = true;
             this.txtIva.Size = new System.Drawing.Size(222, 26);
-            this.txtIva.TabIndex = 7;
+            this.txtIva.TabIndex = 8;
             this.txtIva.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             // 
             // lblTotal
@@ -677,21 +694,21 @@ namespace ProyectoFacturaMarket.Facturacion
             this.lblTotal.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblTotal.AutoSize = true;
             this.lblTotal.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTotal.Location = new System.Drawing.Point(912, 178);
+            this.lblTotal.Location = new System.Drawing.Point(912, 184);
             this.lblTotal.Name = "lblTotal";
             this.lblTotal.Size = new System.Drawing.Size(64, 22);
-            this.lblTotal.TabIndex = 8;
+            this.lblTotal.TabIndex = 9;
             this.lblTotal.Text = "Total:";
             // 
             // txtTotal
             // 
             this.txtTotal.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.txtTotal.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtTotal.Location = new System.Drawing.Point(1010, 175);
+            this.txtTotal.Location = new System.Drawing.Point(1010, 181);
             this.txtTotal.Name = "txtTotal";
             this.txtTotal.ReadOnly = true;
             this.txtTotal.Size = new System.Drawing.Size(222, 28);
-            this.txtTotal.TabIndex = 9;
+            this.txtTotal.TabIndex = 10;
             this.txtTotal.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             // 
             // frmFacturacion
@@ -771,6 +788,7 @@ namespace ProyectoFacturaMarket.Facturacion
         private System.Windows.Forms.DataGridViewTextBoxColumn colDetPrecio;
         private System.Windows.Forms.DataGridViewTextBoxColumn colDetSubtotal;
         private System.Windows.Forms.CheckBox chkDescuentoFrecuente;
+        private System.Windows.Forms.Label lblInfoFrecuente;
         private System.Windows.Forms.Label lblSubtotal;
         private System.Windows.Forms.TextBox txtSubtotal;
         private System.Windows.Forms.Label lblDescuento;

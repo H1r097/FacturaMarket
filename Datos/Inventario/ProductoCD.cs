@@ -28,7 +28,8 @@ namespace Datos.Inventario
                             p.StockMinimo,
                             p.StockActual,
                             p.AplicaIva,
-                            p.Estado))
+                            p.Estado,
+                            p.ImagenUrl))
                         .ToList();
                 }
             }
@@ -59,7 +60,8 @@ namespace Datos.Inventario
                         p.StockMinimo,
                         p.StockActual,
                         p.AplicaIva,
-                        p.Estado);
+                        p.Estado,
+                        p.ImagenUrl);
                 }
             }
             catch (Exception ex)
@@ -82,7 +84,8 @@ namespace Datos.Inventario
                         producto.StockActual,
                         producto.StockMinimo,
                         producto.AplicaIva,
-                        producto.Estado
+                        producto.Estado,
+                        string.IsNullOrWhiteSpace(producto.ImagenUrl) ? null : producto.ImagenUrl.Trim()
                     ).SingleOrDefault();
 
                     int idGenerado = resultado != null && resultado.IDProducto.HasValue
@@ -113,7 +116,8 @@ namespace Datos.Inventario
                         producto.StockActual,
                         producto.StockMinimo,
                         producto.AplicaIva,
-                        producto.Estado
+                        producto.Estado,
+                        string.IsNullOrWhiteSpace(producto.ImagenUrl) ? null : producto.ImagenUrl.Trim()
                     );
                     return true;
                 }

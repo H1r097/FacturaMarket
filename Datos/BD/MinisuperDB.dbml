@@ -19,6 +19,7 @@
       <Column Name="StockMinimo" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
       <Column Name="AplicaIva" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
       <Column Name="Estado" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="ImagenUrl" Type="System.String" DbType="NVarChar(300)" CanBeNull="true" />
       <Association Name="ProductoTabla_DetalleFacturaTabla" Member="DetallesFactura" ThisKey="IDProducto" OtherKey="IDProducto" Type="DetalleFacturaTabla" />
       <Association Name="CategoriaTabla_ProductoTabla" Member="Categoria" ThisKey="IDCategoria" OtherKey="IDCategoria" Type="CategoriaTabla" IsForeignKey="true" />
     </Type>
@@ -122,6 +123,7 @@
       <Column Name="StockMinimo" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
       <Column Name="AplicaIva" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
       <Column Name="Estado" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="ImagenUrl" Type="System.String" DbType="NVarChar(300)" CanBeNull="true" />
     </ElementType>
   </Function>
   <Function Name="dbo.SP_ObtenerProductoPorId" Method="SP_ObtenerProductoPorId">
@@ -137,6 +139,7 @@
       <Column Name="StockMinimo" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
       <Column Name="AplicaIva" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
       <Column Name="Estado" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="ImagenUrl" Type="System.String" DbType="NVarChar(300)" CanBeNull="true" />
     </ElementType>
   </Function>
   <Function Name="dbo.SP_InsertarProducto" Method="SP_InsertarProducto">
@@ -148,6 +151,7 @@
     <Parameter Name="StockMinimo" Parameter="stockMinimo" Type="System.Int32" DbType="Int" />
     <Parameter Name="AplicaIva" Parameter="aplicaIva" Type="System.Boolean" DbType="Bit" />
     <Parameter Name="Estado" Parameter="estado" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="ImagenUrl" Parameter="imagenUrl" Type="System.String" DbType="NVarChar(300)" />
     <ElementType Name="SP_InsertarProductoResult">
       <Column Name="IDProducto" Type="System.Int32" DbType="Int" CanBeNull="true" />
     </ElementType>
@@ -162,6 +166,7 @@
     <Parameter Name="StockMinimo" Parameter="stockMinimo" Type="System.Int32" DbType="Int" />
     <Parameter Name="AplicaIva" Parameter="aplicaIva" Type="System.Boolean" DbType="Bit" />
     <Parameter Name="Estado" Parameter="estado" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="ImagenUrl" Parameter="imagenUrl" Type="System.String" DbType="NVarChar(300)" />
     <Return Type="System.Int32" />
   </Function>
   <Function Name="dbo.SP_EliminarProducto" Method="SP_EliminarProducto">

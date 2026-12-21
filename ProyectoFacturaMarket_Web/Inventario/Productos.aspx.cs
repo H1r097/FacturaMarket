@@ -4,6 +4,8 @@ using Entidades.Inventario;
 using ProyectoFacturaMarket_Web.Seguridad;
 using System;
 using System.Globalization;
+using System.IO;
+using System.Linq;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 
@@ -11,6 +13,9 @@ namespace ProyectoFacturaMarket_Web.Inventario
 {
     public partial class Productos : Page
     {
+        private const int TamanoMaximoBytes = 2 * 1024 * 1024; // 2 MB
+        private static readonly string[] ExtensionesPermitidas = { ".jpg", ".jpeg", ".png", ".webp" };
+
         private readonly CategoriaLN categoriaLN = new CategoriaLN();
         private readonly ProductoLN productoLN = new ProductoLN();
 
@@ -101,6 +106,20 @@ namespace ProyectoFacturaMarket_Web.Inventario
                 int id = Convert.ToInt32(hfIdProducto.Value);
                 Producto existente = id > 0 ? productoLN.ObtenerPorId(id) : null;
 
+                string imagenUrl = !string.IsNullOrWhiteSpace(hfImagenUrl.Value)
+                    ? hfImagenUrl.Value.Trim()
+                    : (existente != null ? existente.ImagenUrl : null);
+
+                if (fuImagenProducto.HasFile)
+                {
+                    if (!IntentarGuardarImagenSubida(out string rutaGuardada, out string errorImagen))
+                    {
+                        MostrarMensaje(errorImagen, false);
+                        return;
+                    }
+                    imagenUrl = rutaGuardada;
+                }
+
                 Producto prod = new Producto
                 {
                     IDProducto = id,
@@ -111,7 +130,8 @@ namespace ProyectoFacturaMarket_Web.Inventario
                     StockActual = stockActual,
                     StockMinimo = stockMinimo,
                     AplicaIva = existente != null && existente.AplicaIva,
-                    Estado = true
+                    Estado = true,
+                    ImagenUrl = imagenUrl
                 };
 
                 if (id == 0)
@@ -165,6 +185,10 @@ namespace ProyectoFacturaMarket_Web.Inventario
                     txtPrecioVenta.Text = prod.PrecioVenta.ToString("N2", CultureInfo.CurrentCulture);
                     txtStockActual.Text = prod.StockActual.ToString("0", CultureInfo.InvariantCulture);
                     txtStockMinimo.Text = prod.StockMinimo.ToString("0", CultureInfo.InvariantCulture);
+                    hfImagenUrl.Value = prod.ImagenUrl ?? string.Empty;
+                    string categoriaNombre = prod.Categoria == null ? string.Empty : prod.Categoria.NombreCategoria;
+                    imgPreviewProducto.ImageUrl = ResolveUrl(CatalogoImagenes.ObtenerRutaConRespaldo(prod.ImagenUrl, prod.NombreProducto, categoriaNombre));
+                    pnlPreviewImagen.Visible = true;
                 }
             }
             else if (e.CommandName == "DesactivarProducto")
@@ -183,19 +207,60 @@ namespace ProyectoFacturaMarket_Web.Inventario
             }
         }
 
-        protected string ObtenerImagen(string nombreProducto, string nombreCategoria)
+        private bool IntentarGuardarImagenSubida(out string rutaRelativa, out string mensajeError)
         {
-            return CatalogoImagenes.ObtenerRuta(nombreProducto, nombreCategoria);
+            rutaRelativa = null;
+            mensajeError = null;
+
+            string nombreOriginal = fuImagenProducto.FileName ?? string.Empty;
+            string extension = Path.GetExtension(nombreOriginal).ToLowerInvariant();
+            if (string.IsNullOrWhiteSpace(extension) || !ExtensionesPermitidas.Contains(extension))
+            {
+                mensajeError = "Formato de imagen no permitido. Usa archivos .jpg, .jpeg, .png o .webp.";
+                return false;
+            }
+
+            if (fuImagenProducto.PostedFile == null || fuImagenProducto.PostedFile.ContentLength <= 0)
+            {
+                mensajeError = "El archivo de imagen seleccionado está vacío.";
+                return false;
+            }
+
+            if (fuImagenProducto.PostedFile.ContentLength > TamanoMaximoBytes)
+            {
+                mensajeError = "La imagen supera el tamaño máximo permitido de 2 MB.";
+                return false;
+            }
+
+            string carpetaRelativa = "~/Content/img/productos/";
+            string carpetaFisica = Server.MapPath(carpetaRelativa);
+            if (!Directory.Exists(carpetaFisica))
+                Directory.CreateDirectory(carpetaFisica);
+
+            string nombreUnico = "prod_" + Guid.NewGuid().ToString("N") + extension;
+            string rutaFisica = Path.Combine(carpetaFisica, nombreUnico);
+            fuImagenProducto.SaveAs(rutaFisica);
+
+            rutaRelativa = carpetaRelativa + nombreUnico;
+            return true;
+        }
+
+        protected string ObtenerImagen(string imagenUrl, string nombreProducto, string nombreCategoria)
+        {
+            return CatalogoImagenes.ObtenerRutaConRespaldo(imagenUrl, nombreProducto, nombreCategoria);
         }
 
         private void LimpiarFormulario()
         {
             hfIdProducto.Value = "0";
+            hfImagenUrl.Value = string.Empty;
             txtNombreProducto.Text = string.Empty;
             txtPrecioCosto.Text = string.Empty;
             txtPrecioVenta.Text = string.Empty;
             txtStockActual.Text = string.Empty;
             txtStockMinimo.Text = string.Empty;
+            pnlPreviewImagen.Visible = false;
+            imgPreviewProducto.ImageUrl = string.Empty;
         }
 
         private void MostrarMensaje(string mensaje, bool esExito)

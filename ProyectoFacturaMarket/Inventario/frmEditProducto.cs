@@ -15,6 +15,7 @@ namespace ProyectoFacturaMarket.Inventario
         private readonly ProductoLN productoLN = new ProductoLN();
         private int idProducto;
         private int idCategoriaPendiente;
+        private string imagenUrlActual;
         private bool esModificacion;
 
         public frmEditProducto()
@@ -50,6 +51,7 @@ namespace ProyectoFacturaMarket.Inventario
             esModificacion = true;
             idProducto = producto.IDProducto;
             idCategoriaPendiente = producto.IDCategoria;
+            imagenUrlActual = producto.ImagenUrl;
             txtNombreProducto.Text = producto.NombreProducto;
             txtPrecioCosto.Text = producto.PrecioCosto.ToString("N2", CultureInfo.CurrentCulture);
             txtPrecioVenta.Text = producto.PrecioVenta.ToString("N2", CultureInfo.CurrentCulture);
@@ -125,7 +127,8 @@ namespace ProyectoFacturaMarket.Inventario
                 StockActual = stockActual,
                 StockMinimo = stockMinimo,
                 AplicaIva = chkAplicaIva.Checked,
-                Estado = true
+                Estado = true,
+                ImagenUrl = imagenUrlActual
             };
         }
 

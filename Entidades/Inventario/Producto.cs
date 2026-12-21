@@ -12,10 +12,11 @@ namespace Entidades.Inventario
         private int stockActual;
         private bool aplicaIva;
         private bool estado;
+        private string imagenUrl;
 
         public Producto() { }
 
-        public Producto(int iDProducto, string nombreProducto, int iDCategoria, Categoria categoria, decimal precioCosto, decimal precioVenta, int stockMinimo, int stockActual, bool aplicaIva, bool estado)
+        public Producto(int iDProducto, string nombreProducto, int iDCategoria, Categoria categoria, decimal precioCosto, decimal precioVenta, int stockMinimo, int stockActual, bool aplicaIva, bool estado, string imagenUrl = null)
         {
             this.iDProducto = iDProducto;
             this.nombreProducto = nombreProducto;
@@ -27,6 +28,7 @@ namespace Entidades.Inventario
             this.stockActual = stockActual;
             this.aplicaIva = aplicaIva;
             this.estado = estado;
+            this.imagenUrl = imagenUrl;
         }
 
         public int IDProducto { get => iDProducto; set => iDProducto = value; }
@@ -39,6 +41,7 @@ namespace Entidades.Inventario
         public int StockActual { get => stockActual; set => stockActual = value; }
         public bool AplicaIva { get => aplicaIva; set => aplicaIva = value; }
         public bool Estado { get => estado; set => estado = value; }
+        public string ImagenUrl { get => imagenUrl; set => imagenUrl = value; }
     }
 }
 

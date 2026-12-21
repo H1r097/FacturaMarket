@@ -22,7 +22,9 @@ namespace ProyectoFacturaMarket.Facturacion
         private List<Producto> productos = new List<Producto>();
         private Cliente clienteActual;
         private Producto productoSeleccionado;
+        private ResultadoDescuentoFrecuencia descuentoFrecuenciaActual;
         private bool actualizandoCliente;
+        private bool actualizandoDescuento;
 
         public frmFacturacion()
         {
@@ -90,7 +92,21 @@ namespace ProyectoFacturaMarket.Facturacion
             txtIdentificacion.Text = cliente == null ? string.Empty : cliente.Identificacion;
             txtNombres.Text = cliente == null ? string.Empty : cliente.NombreCliente;
             txtApellidos.Text = cliente == null ? string.Empty : cliente.ApellidoCliente;
+
+            actualizandoDescuento = true;
+            try
+            {
+                chkDescuentoFrecuente.Checked = false;
+                txtDescuento.ReadOnly = false;
+                txtDescuento.Text = "0.00";
+            }
+            finally
+            {
+                actualizandoDescuento = false;
+            }
+
             ActualizarDescuentoFrecuente();
+            CalcularTotales();
         }
 
         private void btnBuscarCliente_Click(object sender, EventArgs e)
@@ -288,38 +304,93 @@ namespace ProyectoFacturaMarket.Facturacion
 
         private void ActualizarDescuentoFrecuente()
         {
+            actualizandoDescuento = true;
             try
             {
                 ResultadoDescuentoFrecuencia res = facturaLN.CalcularDescuentoFrecuenciaMensual(clienteActual, detalles, dtpFecha.Value);
-                chkDescuentoFrecuente.Visible = res.AplicaDescuento;
-                if (res.AplicaDescuento)
+                descuentoFrecuenciaActual = res;
+
+                if (res != null && res.AplicaDescuento)
                 {
-                    chkDescuentoFrecuente.Text = res.TextoCheckbox + " ($" + res.MontoDescuento.ToString("N2", CultureInfo.CurrentCulture) + ")";
+                    string pct = res.PorcentajeDescuento.ToString("0", CultureInfo.CurrentCulture) + "%";
+                    chkDescuentoFrecuente.Text = "Aplicar descuento frecuente (" + pct + ")";
+                    chkDescuentoFrecuente.Visible = true;
+
+                    lblInfoFrecuente.Text = string.Format(
+                        CultureInfo.CurrentCulture,
+                        "Compra #{0} del mes · Ahorro: -${1:N2}",
+                        res.NumeroCompraEnElMes,
+                        res.MontoDescuento);
+                    lblInfoFrecuente.Visible = true;
+
                     if (chkDescuentoFrecuente.Checked)
+                    {
+                        txtDescuento.ReadOnly = true;
                         txtDescuento.Text = res.MontoDescuento.ToString("N2", CultureInfo.CurrentCulture);
+                    }
+                    else
+                    {
+                        txtDescuento.ReadOnly = false;
+                    }
                 }
                 else
                 {
-                    chkDescuentoFrecuente.Checked = false;
+                    chkDescuentoFrecuente.Visible = false;
+                    lblInfoFrecuente.Visible = false;
+                    if (chkDescuentoFrecuente.Checked)
+                    {
+                        chkDescuentoFrecuente.Checked = false;
+                        txtDescuento.Text = "0.00";
+                    }
+                    txtDescuento.ReadOnly = false;
                 }
             }
             catch
             {
+                descuentoFrecuenciaActual = null;
                 chkDescuentoFrecuente.Visible = false;
+                lblInfoFrecuente.Visible = false;
                 chkDescuentoFrecuente.Checked = false;
+                txtDescuento.ReadOnly = false;
             }
+            finally
+            {
+                actualizandoDescuento = false;
+            }
+        }
+
+        private void dtpFecha_ValueChanged(object sender, EventArgs e)
+        {
+            ActualizarDescuentoFrecuente();
+            CalcularTotales();
         }
 
         private void chkDescuentoFrecuente_CheckedChanged(object sender, EventArgs e)
         {
-            if (chkDescuentoFrecuente.Checked)
+            if (actualizandoDescuento)
+                return;
+
+            actualizandoDescuento = true;
+            try
             {
                 ResultadoDescuentoFrecuencia res = facturaLN.CalcularDescuentoFrecuenciaMensual(clienteActual, detalles, dtpFecha.Value);
-                txtDescuento.Text = res.MontoDescuento.ToString("N2", CultureInfo.CurrentCulture);
+                descuentoFrecuenciaActual = res;
+
+                if (chkDescuentoFrecuente.Checked && res != null && res.AplicaDescuento)
+                {
+                    txtDescuento.ReadOnly = true;
+                    txtDescuento.Text = res.MontoDescuento.ToString("N2", CultureInfo.CurrentCulture);
+                }
+                else
+                {
+                    chkDescuentoFrecuente.Checked = false;
+                    txtDescuento.ReadOnly = false;
+                    txtDescuento.Text = "0.00";
+                }
             }
-            else
+            finally
             {
-                txtDescuento.Text = "0.00";
+                actualizandoDescuento = false;
             }
 
             CalcularTotales();
@@ -327,7 +398,8 @@ namespace ProyectoFacturaMarket.Facturacion
 
         private void txtDescuento_TextChanged(object sender, EventArgs e)
         {
-            CalcularTotales();
+            if (!actualizandoDescuento)
+                CalcularTotales();
         }
 
         private void CalcularTotales()
@@ -386,7 +458,12 @@ namespace ProyectoFacturaMarket.Facturacion
         private void btnImprimirFactura_Click(object sender, EventArgs e)
         {
             decimal descuento = 0m;
-            if (!string.IsNullOrWhiteSpace(txtDescuento.Text) &&
+            if (chkDescuentoFrecuente.Checked)
+            {
+                ResultadoDescuentoFrecuencia res = facturaLN.CalcularDescuentoFrecuenciaMensual(clienteActual, detalles, dtpFecha.Value);
+                descuento = res != null && res.AplicaDescuento ? res.MontoDescuento : 0m;
+            }
+            else if (!string.IsNullOrWhiteSpace(txtDescuento.Text) &&
                 !decimal.TryParse(txtDescuento.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out descuento))
             {
                 MessageBox.Show("Revise el descuento; debe ser un número válido.", "Descuento inválido", MessageBoxButtons.OK, MessageBoxIcon.Warning);

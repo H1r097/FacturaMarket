@@ -15,6 +15,7 @@
             <div class="fm-card p-3 p-md-4">
                 <h5 class="fw-bold mb-3">Datos del Producto</h5>
                 <asp:HiddenField ID="hfIdProducto" runat="server" Value="0" />
+                <asp:HiddenField ID="hfImagenUrl" runat="server" Value="" />
 
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Nombre del Producto</label>
@@ -37,7 +38,7 @@
                     </div>
                 </div>
 
-                <div class="row g-2 mb-4">
+                <div class="row g-2 mb-3">
                     <div class="col-6">
                         <label class="form-label fw-semibold">Stock Actual</label>
                         <asp:TextBox ID="txtStockActual" runat="server" CssClass="form-control" TextMode="Number" min="0" step="1" placeholder="0" />
@@ -46,6 +47,16 @@
                         <label class="form-label fw-semibold">Stock Mínimo</label>
                         <asp:TextBox ID="txtStockMinimo" runat="server" CssClass="form-control" TextMode="Number" min="0" step="1" placeholder="0" />
                     </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Imagen del Producto</label>
+                    <asp:FileUpload ID="fuImagenProducto" runat="server" CssClass="form-control form-control-sm" accept=".jpg,.jpeg,.png,.webp" />
+                    <div class="form-text">Formatos permitidos: JPG, JPEG, PNG o WEBP (máx. 2 MB).</div>
+                    <asp:Panel ID="pnlPreviewImagen" runat="server" Visible="false" CssClass="mt-2 d-flex align-items-center gap-2 p-2 border rounded bg-light">
+                        <asp:Image ID="imgPreviewProducto" runat="server" CssClass="fm-thumb-sm" AlternateText="Vista previa" />
+                        <span class="small text-muted">Imagen actual del producto</span>
+                    </asp:Panel>
                 </div>
 
                 <div class="d-grid gap-2">
@@ -70,7 +81,7 @@
                         <Columns>
                             <asp:TemplateField HeaderText="">
                                 <ItemTemplate>
-                                    <img src='<%# ResolveUrl(ObtenerImagen(Eval("NombreProducto").ToString(), Eval("NombreCategoria").ToString())) %>'
+                                    <img src='<%# ResolveUrl(ObtenerImagen(Eval("ImagenUrl") as string, Eval("NombreProducto").ToString(), Eval("NombreCategoria").ToString())) %>'
                                          alt='<%# Eval("NombreProducto") %>' class="fm-thumb-sm" />
                                 </ItemTemplate>
                             </asp:TemplateField>

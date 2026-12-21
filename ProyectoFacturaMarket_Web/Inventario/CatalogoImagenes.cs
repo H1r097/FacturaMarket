@@ -1,14 +1,61 @@
 using System;
+using System.IO;
+using System.Web;
 
 namespace ProyectoFacturaMarket_Web.Inventario
 {
     /// <summary>
-    /// Resuelve la imagen local del producto dentro de Content/img/productos/ con respaldo por defecto.
+    /// Resuelve la imagen local del producto dentro de Content/img/productos/ priorizando ImagenUrl de BD con respaldo por defecto.
     /// </summary>
     public static class CatalogoImagenes
     {
         private const string BaseRuta = "~/Content/img/productos/";
         private const string ImagenDefecto = BaseRuta + "default-producto.jpg";
+
+        public static string ObtenerRutaConRespaldo(string imagenUrl, string nombreProducto, string nombreCategoria = "")
+        {
+            string rutaPersonalizada = NormalizarRutaRelativa(imagenUrl);
+            if (!string.IsNullOrWhiteSpace(rutaPersonalizada))
+            {
+                if (ArchivoExisteEnServidor(rutaPersonalizada))
+                    return rutaPersonalizada;
+            }
+
+            return ObtenerRuta(nombreProducto, nombreCategoria);
+        }
+
+        private static string NormalizarRutaRelativa(string imagenUrl)
+        {
+            if (string.IsNullOrWhiteSpace(imagenUrl))
+                return null;
+
+            string limpia = imagenUrl.Trim().Replace("\\", "/");
+            if (limpia.StartsWith("~/", StringComparison.Ordinal))
+                return limpia;
+            if (limpia.StartsWith("/", StringComparison.Ordinal))
+                return "~" + limpia;
+            if (limpia.StartsWith("Content/", StringComparison.OrdinalIgnoreCase))
+                return "~/" + limpia;
+
+            return BaseRuta + Path.GetFileName(limpia);
+        }
+
+        private static bool ArchivoExisteEnServidor(string rutaRelativa)
+        {
+            try
+            {
+                HttpContext ctx = HttpContext.Current;
+                if (ctx == null || ctx.Server == null)
+                    return true;
+
+                string rutaFisica = ctx.Server.MapPath(rutaRelativa);
+                return !string.IsNullOrWhiteSpace(rutaFisica) && File.Exists(rutaFisica);
+            }
+            catch
+            {
+                return false;
+            }
+        }
 
         public static string ObtenerRuta(string nombreProducto, string nombreCategoria = "")
         {
@@ -39,4 +86,3 @@ namespace ProyectoFacturaMarket_Web.Inventario
         }
     }
 }
-

@@ -105,9 +105,9 @@ namespace ProyectoFacturaMarket_Web.Inventario
                 e.Row.CssClass = "fm-row-bajo";
         }
 
-        protected string ObtenerImagen(string nombreProducto, string nombreCategoria)
+        protected string ObtenerImagen(string imagenUrl, string nombreProducto, string nombreCategoria)
         {
-            return CatalogoImagenes.ObtenerRuta(nombreProducto, nombreCategoria);
+            return CatalogoImagenes.ObtenerRutaConRespaldo(imagenUrl, nombreProducto, nombreCategoria);
         }
 
         protected string ObtenerClaseBadge(string estado)
