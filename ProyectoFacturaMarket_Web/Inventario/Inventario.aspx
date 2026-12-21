@@ -59,7 +59,7 @@
                 <Columns>
                     <asp:TemplateField HeaderText="">
                         <ItemTemplate>
-                            <img src='<%# ResolveUrl(ObtenerImagen(Eval("ImagenUrl") as string, Eval("NombreProducto").ToString(), Eval("NombreCategoria").ToString())) %>'
+                            <img src='<%# ObtenerImagen(Eval("ImagenUrl") as string, Eval("NombreProducto").ToString(), Eval("NombreCategoria").ToString()) %>'
                                  alt='<%# Eval("NombreProducto") %>' class="fm-thumb-sm" />
                         </ItemTemplate>
                     </asp:TemplateField>

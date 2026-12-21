@@ -60,7 +60,7 @@
                     <div class="fm-product-card">
                         <div class="fm-product-img-wrap">
                             <span class="fm-product-cat-pill"><%# Eval("NombreCategoria") %></span>
-                            <img src='<%# ResolveUrl(ObtenerImagen(Eval("ImagenUrl") as string, Eval("NombreProducto").ToString(), Eval("NombreCategoria").ToString())) %>'
+                            <img src='<%# ObtenerImagen(Eval("ImagenUrl") as string, Eval("NombreProducto").ToString(), Eval("NombreCategoria").ToString()) %>'
                                  alt='<%# Eval("NombreProducto") %>'
                                  class="fm-product-img" />
                         </div>

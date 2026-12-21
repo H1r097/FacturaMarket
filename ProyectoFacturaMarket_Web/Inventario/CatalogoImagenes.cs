@@ -15,13 +15,13 @@ namespace ProyectoFacturaMarket_Web.Inventario
         public static string ObtenerRutaConRespaldo(string imagenUrl, string nombreProducto, string nombreCategoria = "")
         {
             string rutaPersonalizada = NormalizarRutaRelativa(imagenUrl);
-            if (!string.IsNullOrWhiteSpace(rutaPersonalizada))
+            if (!string.IsNullOrWhiteSpace(rutaPersonalizada) && ArchivoExisteEnServidor(rutaPersonalizada))
             {
-                if (ArchivoExisteEnServidor(rutaPersonalizada))
-                    return rutaPersonalizada;
+                return "~/" + rutaPersonalizada.TrimStart('~', '/');
             }
 
-            return ObtenerRuta(nombreProducto, nombreCategoria);
+            string respaldo = ObtenerRuta(nombreProducto, nombreCategoria);
+            return "~/" + (respaldo ?? ImagenDefecto).TrimStart('~', '/');
         }
 
         private static string NormalizarRutaRelativa(string imagenUrl)
@@ -30,14 +30,15 @@ namespace ProyectoFacturaMarket_Web.Inventario
                 return null;
 
             string limpia = imagenUrl.Trim().Replace("\\", "/");
-            if (limpia.StartsWith("~/", StringComparison.Ordinal))
-                return limpia;
-            if (limpia.StartsWith("/", StringComparison.Ordinal))
-                return "~" + limpia;
-            if (limpia.StartsWith("Content/", StringComparison.OrdinalIgnoreCase))
-                return "~/" + limpia;
+            string sinPrefijo = limpia.TrimStart('~', '/');
+            if (string.IsNullOrWhiteSpace(sinPrefijo))
+                return null;
 
-            return BaseRuta + Path.GetFileName(limpia);
+            if (sinPrefijo.StartsWith("Content/", StringComparison.OrdinalIgnoreCase))
+                return "~/" + sinPrefijo;
+
+            string nombreArchivo = Path.GetFileName(sinPrefijo);
+            return string.IsNullOrWhiteSpace(nombreArchivo) ? null : BaseRuta + nombreArchivo;
         }
 
         private static bool ArchivoExisteEnServidor(string rutaRelativa)

@@ -187,7 +187,8 @@ namespace ProyectoFacturaMarket_Web.Inventario
                     txtStockMinimo.Text = prod.StockMinimo.ToString("0", CultureInfo.InvariantCulture);
                     hfImagenUrl.Value = prod.ImagenUrl ?? string.Empty;
                     string categoriaNombre = prod.Categoria == null ? string.Empty : prod.Categoria.NombreCategoria;
-                    imgPreviewProducto.ImageUrl = ResolveUrl(CatalogoImagenes.ObtenerRutaConRespaldo(prod.ImagenUrl, prod.NombreProducto, categoriaNombre));
+                    string rutaPreview = CatalogoImagenes.ObtenerRutaConRespaldo(prod.ImagenUrl, prod.NombreProducto, categoriaNombre);
+                    imgPreviewProducto.ImageUrl = ResolveUrl("~/" + rutaPreview.TrimStart('~', '/'));
                     pnlPreviewImagen.Visible = true;
                 }
             }
@@ -247,7 +248,8 @@ namespace ProyectoFacturaMarket_Web.Inventario
 
         protected string ObtenerImagen(string imagenUrl, string nombreProducto, string nombreCategoria)
         {
-            return CatalogoImagenes.ObtenerRutaConRespaldo(imagenUrl, nombreProducto, nombreCategoria);
+            string ruta = CatalogoImagenes.ObtenerRutaConRespaldo(imagenUrl, nombreProducto, nombreCategoria);
+            return ResolveUrl("~/" + ruta.TrimStart('~', '/'));
         }
 
         private void LimpiarFormulario()

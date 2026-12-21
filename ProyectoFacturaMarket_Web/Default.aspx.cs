@@ -160,7 +160,8 @@ namespace ProyectoFacturaMarket_Web
 
         protected string ObtenerImagen(string imagenUrl, string nombreProducto, string nombreCategoria)
         {
-            return CatalogoImagenes.ObtenerRutaConRespaldo(imagenUrl, nombreProducto, nombreCategoria);
+            string ruta = CatalogoImagenes.ObtenerRutaConRespaldo(imagenUrl, nombreProducto, nombreCategoria);
+            return ResolveUrl("~/" + ruta.TrimStart('~', '/'));
         }
 
         protected string ObtenerClaseBadgeStock(string estado)
