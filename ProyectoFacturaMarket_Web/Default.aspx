@@ -57,39 +57,45 @@
         <asp:Repeater ID="rptProductos" runat="server" OnItemCommand="rptProductos_ItemCommand">
             <ItemTemplate>
                 <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-                    <div class="fm-product-card">
+                    <article class="fm-product-card">
                         <div class="fm-product-img-wrap">
-                            <span class="fm-product-cat-pill"><%# Eval("NombreCategoria") %></span>
+                            <span class="fm-product-cat-pill">
+                                <i class="bi bi-tag-fill me-1 opacity-75"></i><%# Eval("NombreCategoria") %>
+                            </span>
                             <img src='<%# ObtenerImagen(Eval("ImagenUrl") as string, Eval("NombreProducto").ToString(), Eval("NombreCategoria").ToString()) %>'
                                  alt='<%# Eval("NombreProducto") %>'
                                  class="fm-product-img" />
                         </div>
                         <div class="fm-product-body">
-                            <div class="fm-product-title"><%# Eval("NombreProducto") %></div>
+                            <h3 class="fm-product-title"><%# Eval("NombreProducto") %></h3>
 
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <span class="fm-product-price">$<%# Eval("PrecioVenta", "{0:N2}") %></span>
-                                <span class='badge <%# ObtenerClaseBadgeStock(Eval("EstadoStock").ToString()) %>'>
+                            <div class="fm-product-price-row">
+                                <span class="fm-product-price">
+                                    <span class="fm-product-price-currency">$</span><%# Eval("PrecioVenta", "{0:N2}") %>
+                                </span>
+                                <span class='badge fm-stock-badge <%# ObtenerClaseBadgeStock(Eval("EstadoStock").ToString()) %>'>
                                     <%# ObtenerTextoStock(Eval("EstadoStock").ToString(), Convert.ToInt32(Eval("StockActual"))) %>
                                 </span>
                             </div>
 
-                            <div class="mt-auto">
-                                <div class="input-group input-group-sm mb-2">
-                                    <span class="input-group-text bg-light">Cant.</span>
-                                    <asp:TextBox ID="txtCantidad" runat="server" CssClass="form-control text-center" TextMode="Number" min="1" step="1" Text="1" />
+                            <div class="fm-product-actions">
+                                <div class="fm-qty-row">
+                                    <span class="fm-qty-label">
+                                        <i class="bi bi-hash me-1"></i>Cantidad
+                                    </span>
+                                    <asp:TextBox ID="txtCantidad" runat="server" CssClass="form-control form-control-sm fm-qty-input" TextMode="Number" min="1" step="1" Text="1" />
                                 </div>
                                 <div class="d-grid">
                                     <asp:Button ID="btnAgregarCarrito" runat="server"
                                         Text="Agregar al carrito"
                                         CommandName="Agregar"
                                         CommandArgument='<%# Eval("IDProducto") %>'
-                                        CssClass="btn btn-fm-emerald btn-sm"
+                                        CssClass="btn btn-fm-add"
                                         Enabled='<%# Convert.ToInt32(Eval("StockActual")) > 0 %>' />
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </article>
                 </div>
             </ItemTemplate>
         </asp:Repeater>
